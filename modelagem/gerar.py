@@ -20,8 +20,9 @@ import voxel  # noqa: E402
 
 # Ordem do elenco (também é a ordem no Dados.luau)
 ELENCO = [
-    # Vilão + Vingadores / Guardião
+    # Vilões + Vingadores / Guardião
     "soberano",
+    "tita",
     "forjasolar",
     "tecelao",
     "cronomante",
@@ -49,6 +50,7 @@ ELENCO = [
     # Quarteto
     "elastico",
     "invisivel",
+    "tochahumano",
     "tocha",
     "rocha",
 ]
@@ -80,15 +82,24 @@ def carregar(nome):
 def previas(p, objetos, dados, destino):
     voxel.preparar_render(640, 860)
     tmp = []
-    for i, az in enumerate((-35, 150)):
-        c = destino + f".tmp{i}.png"
-        voxel.renderizar_vista(p, dados, c, az)
+    if dados["armadura"] or dados["marcas"]:
+        # personagens com desgaste/rasgos mostram: 100% | 75% | 50% | 25% (crítico)
+        for i, estagio in enumerate((0, 1, 2, 3)):
+            voxel.aplicar_estagio_dano(objetos, dados, estagio)
+            c = destino + f".tmp{i}.png"
+            voxel.renderizar_vista(p, dados, c, -32)
+            tmp.append(c)
+        voxel.aplicar_estagio_dano(objetos, dados, 0)
+    else:
+        for i, az in enumerate((-35, 150)):
+            c = destino + f".tmp{i}.png"
+            voxel.renderizar_vista(p, dados, c, az)
+            tmp.append(c)
+        voxel.aplicar_pose(p, objetos, dados, voxel.POSE_ACAO)
+        c = destino + ".tmp2.png"
+        voxel.renderizar_vista(p, dados, c, -35)
         tmp.append(c)
-    voxel.aplicar_pose(p, objetos, dados, voxel.POSE_ACAO)
-    c = destino + ".tmp2.png"
-    voxel.renderizar_vista(p, dados, c, -35)
-    tmp.append(c)
-    voxel.aplicar_pose(p, objetos, dados, {})
+        voxel.aplicar_pose(p, objetos, dados, {})
     voxel.juntar_imagens(tmp, destino)
 
 
@@ -112,7 +123,7 @@ def foto_elenco(pers, indice, caminho_paleta, destino):
             if p.id == "AsaEstelar":
                 larguras.append(7.4)
             elif p.escala > 1.2:
-                larguras.append(6.4)
+                larguras.append(6.6)
             elif p.id == "Fenix":
                 larguras.append(5.8)
             else:
@@ -125,7 +136,8 @@ def foto_elenco(pers, indice, caminho_paleta, destino):
             x_cur += w
 
     for p, off in deslocamentos:
-        objs, _ = voxel.construir(p, indice, caminho_paleta)
+        objs, dados_e = voxel.construir(p, indice, caminho_paleta)
+        voxel.aplicar_estagio_dano(objs, dados_e, 0)  # elenco em 100% de vida
         desl_b = voxel.r2b(off)
         for ob in objs.values():
             ob.location += desl_b

@@ -1,24 +1,23 @@
-"""Ás Cinético, apostador de energia cinética (dano).
+"""Ás Cinético — alto detalhe + desgaste em 3 estágios.
 
-Sobretudo longo marrom aberto sobre armadura preta e magenta-rosa, capacete/faixa
-facial metálica emoldurando o rosto, olhos vermelhos sobre fundo negro, cabelo
-castanho despenteado, bastão de aço na direita e cartas energizadas rosa-neon na esquerda.
+Sobretudo longo inclinado marrom, placas magenta com filetes pretos, punhos
+com dedos segurando bastão de aço e leque de 3 cartas rosa-neon, e capuz
+facial preto que rasga em 25% HP revelando o rosto inteiro!
 """
 
 from voxel import Personagem
-from personagens._base import (
-    ESQUELETO, CABECA, TRONCO, CINTURA, BRACO, ANTEBRACO, MAO, COXA, CANELA, PE,
-    bloco, inflar, corpo_padrao, boca,
-)
+from personagens._detalhes import bota_chanfrada, mao_fechada, pinstripes, rosto_esculpido, marcas_de_batalha
 
 PELE = "#e0b090"
+PELE_ESC = "#c29272"
 CABELO = "#5c3624"
-CABELO_CLARO = "#7d4b33"
+CABELO_CLARO = "#804d35"
 CASACO = "#7a5438"
-CASACO_ESC = "#573a25"
+CASACO_CLARO = "#966947"
+CASACO_ESC = "#523622"
 PRETO = "#1b1a24"
 MAGENTA = "#a8246e"
-PRATA = "#9ca4b3"
+PRATA = "#a6aebd"
 CINETICO = "#ff4dc4"
 BRILHO = "#ffd4f2"
 OLHO = "#ff2b3d"
@@ -30,97 +29,73 @@ def criar():
         nome="Ás Cinético",
         titulo="Apostador Cinético",
         papel="Dano",
-        descricao="Carrega cartas com energia explosiva e luta com bastão metálico. Sempre aposta tudo na última jogada.",
+        descricao="Carrega cartas com energia explosiva e luta com bastão de aço.",
         semente=121,
     )
-    c.esqueleto(**ESQUELETO)
-
-    corpo_padrao(
-        c,
-        pele=PELE,
-        tronco=PRETO,
-        cintura=PRETO,
-        braco=CASACO,
-        antebraco=CASACO,
-        mao=PRETO,
-        coxa=PRETO,
-        canela=PRETO,
-        pe=PRETO,
+    c.esqueleto(
+        raiz=2.55, cintura=2.85, pescoco=4.3,
+        ombro=(1.4, 4.0), cotovelo=(1.4, 3.15), pulso=(1.4, 2.3),
+        quadril=(0.5, 2.3), joelho=(0.5, 1.3), tornozelo=(0.5, 0.4),
     )
 
-    # ---------------- botas blindadas com friso azul/prata ----------------
-    P = "RightFoot"
-    c.bloco(P, (0.04, 0.0, -0.76), (0.96, 0.4, 0.46), PRETO, sim=True)
-    c.bloco(P, (0.1, 0.24, -0.78), (0.9, 0.36, -0.45), PRATA, sim=True)
+    bota_chanfrada(c, "RightFoot", PRETO, "#2c2a38", "#100f14", PRATA, x0=0.04, x1=0.96, y1=0.4)
 
     P = "RightLowerLeg"
-    bloco(c, P, inflar(CANELA, 0.04), PRETO, sim=True)
-    c.bloco(P, (0.18, 0.56, -0.52), (0.82, 1.24, -0.42), PRATA, sim=True)
+    c.bloco(P, (0.08, 0.4, -0.43), (0.92, 1.32, 0.43), PRETO, sim=True)
+    c.caixa(P, (0.5, 0.9, -0.5), (0.64, 0.68, 0.12), PRATA, rot=(6, 0, 0), sim=True, dano=2, dano_sim=1)
 
     P = "RightUpperLeg"
-    # abas longas do sobretudo marrom acompanhando as coxas
-    c.bloco(P, (0.84, 1.15, -0.48), (1.03, 2.3, 0.48), CASACO, sim=True)
-    c.bloco(P, (0.12, 1.15, 0.42), (0.98, 2.3, 0.56), CASACO_ESC, sim=True)
+    c.bloco(P, (0.06, 1.3, -0.45), (0.94, 2.32, 0.45), PRETO, sim=True)
+    c.caixa(P, (0.96, 1.72, 0.0), (0.14, 1.14, 0.96), CASACO, rot=(0, 0, -6), sim=True, dano=1, dano_sim=2)
 
-    # ---------------- cintura ----------------
     P = "LowerTorso"
-    bloco(c, P, inflar(CINTURA, 0.03), PRETO)
+    c.bloco(P, (-1.0, 2.26, -0.5), (1.0, 2.86, 0.5), PRETO)
     c.bloco(P, (-1.05, 2.58, -0.56), (1.05, 2.86, 0.56), CASACO_ESC)
     c.bloco(P, (-0.22, 2.52, -0.62), (0.22, 2.88, -0.54), MAGENTA)
 
-    # ---------------- tronco (colete magenta + sobretudo marrom longo) ----------------
     P = "UpperTorso"
-    bloco(c, P, inflar(TRONCO, 0.04), CASACO)
-    # peitoral magenta aparecendo no meio do sobretudo aberto
+    c.bloco(P, (-1.0, 2.85, -0.54), (1.0, 4.3, 0.54), PRETO)
     c.bloco(P, (-0.48, 2.88, -0.64), (0.48, 4.24, -0.54), MAGENTA)
-    for y in (3.12, 3.48, 3.84):
-        c.bloco(P, (-0.42, y, -0.67), (0.42, y + 0.14, -0.6), PRETO)              # placas horizontais
-    c.bloco(P, (0.46, 2.88, -0.66), (1.04, 4.28, -0.54), CASACO, sim=True)        # lapelas do sobretudo
-    c.bloco(P, (-0.94, 4.18, 0.1), (0.94, 4.62, 0.68), CASACO_ESC)                # gola erguida
-    # costas do sobretudo longo
-    c.bloco(P, (-1.06, 2.5, 0.58), (1.06, 4.3, 0.7), CASACO)
-    c.bloco(P, (-1.12, 1.15, 0.64), (1.12, 2.65, 0.78), CASACO_ESC)
+    pinstripes(c, P, 0.0, 3.16, -0.67, 3, (0.0, 0.34, 0.0), (0.84, 0.12, 0.08), PRETO, sim=False)
+    c.caixa(P, (0.76, 3.6, -0.63), (0.58, 1.38, 0.14), CASACO_CLARO, rot=(4, -6, 6), sim=True, dano=2, dano_sim=3)
+    c.caixa(P, (0.0, 4.44, 0.48), (1.88, 0.52, 0.2), CASACO_ESC, rot=(16, 0, 0), dano=2)
+    c.caixa(P, (0.0, 3.46, 0.72), (2.14, 1.66, 0.14), CASACO, rot=(8, 0, 0), dano=3)
+    c.caixa(P, (0.0, 1.88, 0.88), (2.28, 1.56, 0.14), CASACO_ESC, rot=(11, 0, 0), dano=1)
 
-    # ---------------- braços (mangas do sobretudo + bastão + cartas brilhantes) ----------------
     P = "RightUpperArm"
-    bloco(c, P, inflar(BRACO, 0.04), CASACO, sim=True)
-    c.bloco(P, (0.98, 3.88, -0.46), (1.9, 4.36, 0.46), CASACO_ESC, sim=True)
+    c.bloco(P, (1.02, 3.15, -0.38), (1.78, 4.28, 0.38), PRETO, sim=True)
+    c.bloco(P, (1.0, 3.2, -0.43), (1.82, 4.28, 0.43), CASACO, sim=True, dano=3, dano_sim=2)
+    c.caixa(P, (1.46, 4.14, 0.0), (0.96, 0.44, 0.94), CASACO_ESC, rot=(0, 0, -8), sim=True, dano=1, dano_sim=2)
 
     P = "RightLowerArm"
-    bloco(c, P, inflar(ANTEBRACO, 0.04), CASACO, sim=True)
+    c.bloco(P, (1.02, 2.3, -0.38), (1.78, 3.15, 0.38), CASACO, sim=True)
     c.bloco(P, (0.98, 2.32, -0.45), (1.82, 2.52, 0.45), PRETO, sim=True)
 
-    P = "RightHand"
-    c.bloco(P, (1.01, 1.85, -0.4), (1.79, 2.02, 0.4), PELE, sim=True)             # luvas sem dedos
-
-    # bastão metálico longo (mão direita)
-    P = "RightHand"
+    mao_fechada(c, "RightHand", 1.4, 2.3, PRETO, PELE, PELE_ESC, sim=True)
     xb, zb = 1.4, -0.48
-    c.bloco(P, (xb - 0.06, 0.12, zb - 0.06), (xb + 0.06, 4.92, zb + 0.06), PRATA)
+    c.bloco("RightHand", (xb - 0.06, 0.12, zb - 0.06), (xb + 0.06, 4.92, zb + 0.06), PRATA)
     for y in (0.6, 1.8, 2.3, 4.4):
-        c.bloco(P, (xb - 0.08, y, zb - 0.08), (xb + 0.08, y + 0.12, zb + 0.08), PRETO)
-    c.bloco(P, (xb - 0.07, 4.86, zb - 0.07), (xb + 0.07, 5.04, zb + 0.07), CINETICO, neon=True)
+        c.bloco("RightHand", (xb - 0.08, y, zb - 0.08), (xb + 0.08, y + 0.12, zb + 0.08), PRETO)
+    c.bloco("RightHand", (xb - 0.07, 4.86, zb - 0.07), (xb + 0.07, 5.04, zb + 0.07), CINETICO, neon=True)
 
-    # leque de 3 cartas energizadas rosa-neon na mão esquerda!
+    # leque de 3 cartas energizadas inclinadas na mão esquerda!
     P = "LeftHand"
-    xc, yc, zc = -1.4, 2.02, -0.62
-    c.bloco(P, (xc - 0.14, yc - 0.24, zc - 0.03), (xc + 0.14, yc + 0.24, zc + 0.03), CINETICO, neon=True)
-    c.bloco(P, (xc - 0.34, yc - 0.16, zc - 0.07), (xc - 0.06, yc + 0.3, zc - 0.01), BRILHO, neon=True)
-    c.bloco(P, (xc + 0.06, yc - 0.16, zc - 0.07), (xc + 0.34, yc + 0.3, zc - 0.01), CINETICO, neon=True)
+    xc, yc, zc = -1.4, 1.98, -0.62
+    c.caixa(P, (xc, yc, zc), (0.28, 0.48, 0.05), CINETICO, neon=True, rot=(0, 0, 0))
+    c.caixa(P, (xc - 0.22, yc + 0.06, zc - 0.04), (0.28, 0.46, 0.05), BRILHO, neon=True, rot=(0, 0, 22))
+    c.caixa(P, (xc + 0.22, yc + 0.06, zc - 0.04), (0.28, 0.46, 0.05), CINETICO, neon=True, rot=(0, 0, -22))
 
-    # ---------------- cabeça (faixa metálica no rosto + olhos vermelhos/pretos + cabelo bagunçado) ----------------
     P = "Head"
-    # olhos vermelhos sobre esclera negra (visual icônico!)
-    c.bloco(P, (0.12, 4.92, -0.7), (0.44, 5.1, -0.64), PRETO, sim=True, var=False)
-    c.bloco(P, (0.2, 4.96, -0.72), (0.36, 5.06, -0.67), OLHO, neon=True, sim=True)
-    boca(c, "#8f5946", y=4.54, larg=0.3, alt=0.06)
-    # faixa/capuz metálico preto em volta do rosto (deixando olhos, nariz e cabelo livres)
-    c.bloco(P, (-0.71, 4.3, -0.35), (0.71, 5.38, 0.72), PRETO)
-    c.bloco(P, (0.54, 4.32, -0.69), (0.72, 5.26, -0.3), PRETO, sim=True)
-    c.bloco(P, (-0.68, 4.3, -0.7), (0.68, 4.44, -0.32), PRETO)                    # queixeira
-    # cabelo castanho espesso e bagunçado no topo
+    c.bloco(P, (-0.64, 4.3, -0.64), (0.64, 5.58, 0.64), PELE)
+    rosto_esculpido(c, PELE, PELE_ESC, OLHO, CABELO, cor_boca="#8f5946", z_frente=-0.64, neon_olho=True)
+    # capuz facial preto (rasga em 25% HP revelando o rosto todo!)
+    c.bloco(P, (-0.71, 4.3, -0.35), (0.71, 5.38, 0.72), PRETO, dano=3)
+    c.bloco(P, (0.54, 4.32, -0.69), (0.72, 5.26, -0.3), PRETO, sim=True, dano=2, dano_sim=3)
+    c.bloco(P, (-0.68, 4.3, -0.7), (0.68, 4.44, -0.32), PRETO, dano=3)
     c.bloco(P, (-0.68, 5.38, -0.66), (0.68, 5.78, 0.72), CABELO)
     for x, y1, z0, z1 in ((-0.46, 5.98, -0.62, 0.18), (0.0, 6.02, -0.68, 0.24), (0.44, 5.94, -0.56, 0.22)):
-        c.bloco(P, (x - 0.18, 5.7, z0), (x + 0.18, y1, z1), CABELO_CLARO)
+        c.caixa(P, (x, (5.7 + y1) / 2, (z0 + z1) / 2), (0.34, y1 - 5.7, z1 - z0), CABELO_CLARO, rot=(10, 0, 0))
 
+    # rasgos no traje, arranhões e ferimentos em 75% / 50% / 25% de vida
+    marcas_de_batalha(c, (PELE, PELE_ESC))
     return c

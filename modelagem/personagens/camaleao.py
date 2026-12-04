@@ -1,20 +1,18 @@
-"""Face Branca, metamorfo imprevisível (controle/mobilidade).
+"""Face Branca — alto detalhe + desgaste em 3 estágios.
 
-Jaqueta bomber marrom aberta sobre traje tático azul e amarelo, botas e luvas
-amarelas, rosto inteiramente branco-pálido liso sem cabelo com olhos vazios
-cinza-claros e brilho mutante azul-claro nas mãos em transformação.
+Jaqueta bomber inclinada sobre traje azul/amarelo, mãos abertas articuladas com
+brilho ciano de metamorfose, rosto branco-pálido liso sem cabelo com olhos
+vazios e desgaste da jaqueta sob dano revelando energia mutante!
 """
 
 from voxel import Personagem
-from personagens._base import (
-    ESQUELETO, CABECA, TRONCO, CINTURA, BRACO, ANTEBRACO, MAO, COXA, CANELA, PE,
-    bloco, inflar, corpo_padrao,
-)
+from personagens._detalhes import bota_chanfrada, mao_aberta, marcas_de_batalha
 
 BRANCO = "#eef0f5"
 BRANCO_SOMBRA = "#c8ced9"
 JAQUETA = "#754c2e"
-JAQUETA_ESC = "#52331d"
+JAQUETA_CLARO = "#94633e"
+JAQUETA_ESC = "#4d301b"
 AZUL = "#1c468c"
 AZUL_CLARO = "#2b61bd"
 AMARELO = "#e8be2c"
@@ -28,67 +26,54 @@ def criar():
         nome="Face Branca",
         titulo="Metamorfo Tático",
         papel="Controle",
-        descricao="Assume a forma e os movimentos de qualquer aliado ou inimigo num piscar de olhos.",
+        descricao="Assume a forma e os movimentos de qualquer aliado ou inimigo.",
         semente=124,
     )
-    c.esqueleto(**ESQUELETO)
-
-    corpo_padrao(
-        c,
-        pele=BRANCO,
-        tronco=AZUL,
-        cintura=AZUL,
-        braco=JAQUETA,
-        antebraco=JAQUETA,
-        mao=AMARELO,
-        coxa=AZUL,
-        canela=AMARELO,
-        pe=AMARELO_ESC,
+    c.esqueleto(
+        raiz=2.55, cintura=2.85, pescoco=4.3,
+        ombro=(1.4, 4.0), cotovelo=(1.4, 3.15), pulso=(1.4, 2.3),
+        quadril=(0.5, 2.3), joelho=(0.5, 1.3), tornozelo=(0.5, 0.4),
     )
 
-    # ---------------- botas amarelas ----------------
-    P = "RightFoot"
-    c.bloco(P, (0.04, 0.0, -0.74), (0.96, 0.38, 0.46), AMARELO_ESC, sim=True)
+    bota_chanfrada(c, "RightFoot", AMARELO_ESC, AMARELO, "#59430a", x0=0.04, x1=0.96, y1=0.38)
 
     P = "RightLowerLeg"
-    bloco(c, P, inflar(CANELA, 0.03), AMARELO, sim=True)
-    c.bloco(P, (0.04, 1.06, -0.46), (0.96, 1.18, 0.46), AMARELO_ESC, sim=True)
+    c.bloco(P, (0.08, 0.4, -0.43), (0.92, 1.32, 0.43), AMARELO, sim=True)
+    c.bloco(P, (0.04, 1.06, -0.46), (0.96, 1.18, 0.46), AMARELO_ESC, sim=True, dano=2, dano_sim=3)
 
     P = "RightUpperLeg"
-    bloco(c, P, inflar(COXA, 0.03), AZUL, sim=True)
+    c.bloco(P, (0.06, 1.3, -0.45), (0.94, 2.32, 0.45), AZUL, sim=True)
 
-    # ---------------- cinturão ----------------
     P = "LowerTorso"
-    bloco(c, P, inflar(CINTURA, 0.04), AMARELO)
+    c.bloco(P, (-1.0, 2.26, -0.5), (1.0, 2.86, 0.5), AMARELO)
     c.bloco(P, (-0.22, 2.52, -0.62), (0.22, 2.86, -0.54), AZUL)
 
-    # ---------------- tronco (traje azul/amarelo com X sob jaqueta bomber marrom) ----------------
     P = "UpperTorso"
-    bloco(c, P, inflar(TRONCO, 0.04), JAQUETA)
-    c.bloco(P, (-0.48, 2.88, -0.63), (0.48, 4.26, -0.54), AZUL)
-    c.bloco(P, (-0.46, 3.68, -0.65), (0.46, 4.02, -0.58), AMARELO)
-    c.bloco(P, (0.48, 2.92, -0.66), (1.04, 4.28, -0.54), JAQUETA, sim=True)
-    c.bloco(P, (-0.92, 4.18, -0.64), (0.92, 4.44, 0.66), JAQUETA_ESC)
-    c.bloco(P, (-0.98, 2.92, 0.56), (0.98, 4.22, 0.66), JAQUETA_ESC)
+    c.bloco(P, (-1.0, 2.85, -0.54), (1.0, 4.3, 0.54), AZUL)
+    c.bloco(P, (-0.46, 3.68, -0.62), (0.46, 4.02, -0.52), AMARELO)
+    c.caixa(P, (0.76, 3.6, -0.63), (0.58, 1.34, 0.14), JAQUETA_CLARO, rot=(4, -6, 6), sim=True, dano=2, dano_sim=3)
+    c.bloco(P, (-0.98, 2.92, 0.52), (0.98, 4.24, 0.66), JAQUETA_ESC, dano=3)
+    c.caixa(P, (0.0, 4.34, 0.44), (1.84, 0.34, 0.22), JAQUETA_ESC, rot=(14, 0, 0), dano=2)
 
-    # ---------------- braços (jaqueta + brilho de metamorfose nas mãos) ----------------
     P = "RightUpperArm"
-    bloco(c, P, inflar(BRACO, 0.04), JAQUETA, sim=True)
+    c.bloco(P, (1.02, 3.15, -0.38), (1.78, 4.28, 0.38), AZUL, sim=True)
+    c.bloco(P, (1.0, 3.2, -0.43), (1.82, 4.28, 0.43), JAQUETA, sim=True, dano=3, dano_sim=2)
+    c.caixa(P, (1.46, 4.14, 0.0), (0.94, 0.44, 0.94), JAQUETA_ESC, rot=(0, 0, -8), sim=True, dano=1, dano_sim=2)
 
     P = "RightLowerArm"
-    bloco(c, P, inflar(ANTEBRACO, 0.04), JAQUETA, sim=True)
+    c.bloco(P, (1.02, 2.3, -0.38), (1.78, 3.15, 0.38), AZUL_CLARO, sim=True)
+    c.bloco(P, (1.0, 2.48, -0.43), (1.82, 3.14, 0.43), JAQUETA, sim=True, dano=2, dano_sim=3)
     c.bloco(P, (0.98, 2.32, -0.45), (1.82, 2.5, 0.45), AZUL_CLARO, sim=True)
 
-    P = "RightHand"
-    bloco(c, P, inflar(MAO, 0.03), AMARELO, sim=True)
-    c.bloco(P, (1.16, 1.78, -0.44), (1.64, 2.02, 0.02), MORFO, neon=True, sim=True)
+    mao_aberta(c, "RightHand", 1.4, 2.3, AMARELO, "#f5d04c", AMARELO_ESC, sim=True)
+    c.caixa("RightHand", (1.4, 1.66, -0.3), (0.36, 0.24, 0.34), MORFO, neon=True, rot=(12, 18, 10), sim=True)
 
-    # ---------------- cabeça (rosto branco-pálido liso e careca com olhos vazios cinza/ciano) ----------------
     P = "Head"
-    # olhos vazios característicos sem pupila
+    c.bloco(P, (-0.64, 4.3, -0.64), (0.64, 5.58, 0.64), BRANCO)
     c.bloco(P, (0.14, 4.94, -0.7), (0.44, 5.1, -0.64), BRANCO_SOMBRA, sim=True, var=False)
     c.bloco(P, (0.18, 4.97, -0.72), (0.4, 5.07, -0.67), MORFO, neon=True, sim=True)
-    # boca discreta e linha de queixo pálido
     c.bloco(P, (-0.22, 4.54, -0.69), (0.22, 4.6, -0.64), BRANCO_SOMBRA)
 
+    # rasgos no traje, arranhões e ferimentos em 75% / 50% / 25% de vida
+    marcas_de_batalha(c, (BRANCO, BRANCO_SOMBRA))
     return c

@@ -9,6 +9,7 @@
 --   3. Chame Montador.montar("ForjaSolar", ServerStorage.ModelosPersonagens.ForjaSolar).
 
 local Dados = require(script.Parent.Dados)
+local ArmaduraQuebravel = require(script.Parent.ArmaduraQuebravel)
 
 local Montador = {}
 
@@ -107,6 +108,67 @@ local function prepararNeon(
 	clone.CastShadow = false
 	clone.Size = info.tamanho
 	clone.CFrame = CFrame.new(info.centro)
+	if info.nivel > 0 then
+		clone:SetAttribute("NivelDano", info.nivel)
+	end
+
+	local solda = Instance.new("WeldConstraint")
+	solda.Name = "Solda_" .. nome
+	solda.Part0 = partePai
+	solda.Part1 = clone
+	solda.Parent = clone
+
+	return clone
+end
+
+local function prepararMarca(
+	original: BasePart,
+	nome: string,
+	info: Dados.Marca,
+	partePai: BasePart
+): BasePart
+	local clone = original:Clone()
+	clone.Name = nome
+	clone.Anchored = false
+	clone.CanCollide = false
+	clone.CanTouch = false
+	clone.CanQuery = false
+	clone.Massless = true
+	clone.CastShadow = false
+	-- começa invisível e aparece quando a vida cai abaixo do estágio (75% / 50% / 25%)
+	clone.Transparency = 1
+	clone.Size = info.tamanho
+	clone.CFrame = CFrame.new(info.centro)
+	clone:SetAttribute("NivelMarca", info.nivel)
+	clone:SetAttribute("ParteArmadura", info.parte)
+
+	local solda = Instance.new("WeldConstraint")
+	solda.Name = "Solda_" .. nome
+	solda.Part0 = partePai
+	solda.Part1 = clone
+	solda.Parent = clone
+
+	return clone
+end
+
+local function prepararArmadura(
+	original: BasePart,
+	nome: string,
+	info: Dados.Armadura,
+	partePai: BasePart
+): BasePart
+	local clone = original:Clone()
+	clone.Name = nome
+	clone.Anchored = false
+	clone.CanCollide = false
+	clone.CanTouch = false
+	clone.CanQuery = false
+	clone.Massless = true
+	clone.CastShadow = true
+	clone.Size = info.tamanho
+	clone.CFrame = CFrame.new(info.centro)
+	clone:SetAttribute("NivelDano", info.nivel)
+	clone:SetAttribute("ParteArmadura", info.parte)
 
 	local solda = Instance.new("WeldConstraint")
 	solda.Name = "Solda_" .. nome
@@ -203,6 +265,28 @@ function Montador.montar(id: string, origem: Instance): Model
 		motor.Parent = p1
 	end
 
+	for nomeArmadura, info in pairs(spec.armadura) do
+		local partePai = partes[info.parte]
+		if not partePai then
+			error(
+				string.format("Montador: armadura '%s' aponta para parte inexistente '%s'", nomeArmadura, info.parte)
+			)
+		end
+		local malha = encontrarMalha(origem, nomeArmadura)
+		local peca = prepararArmadura(malha, nomeArmadura, info, partePai)
+		peca.Parent = modelo
+	end
+
+	for nomeMarca, info in pairs(spec.marcas) do
+		local partePai = partes[info.parte]
+		if not partePai then
+			error(string.format("Montador: marca '%s' aponta para parte inexistente '%s'", nomeMarca, info.parte))
+		end
+		local malha = encontrarMalha(origem, nomeMarca)
+		local peca = prepararMarca(malha, nomeMarca, info, partePai)
+		peca.Parent = modelo
+	end
+
 	for nomeNeon, info in pairs(spec.neon) do
 		local partePai = partes[info.parte]
 		if not partePai then
@@ -222,6 +306,8 @@ function Montador.montar(id: string, origem: Instance): Model
 
 	local animator = Instance.new("Animator")
 	animator.Parent = humanoid
+
+	ArmaduraQuebravel.conectar(modelo)
 
 	return modelo
 end
@@ -258,6 +344,31 @@ function Montador.aplicarNoJogador(jogador: Player, id: string, pastaModelos: In
 
 	if antigo and antigo.Parent then
 		antigo:Destroy()
+	end
+
+	return modelo
+end
+
+-- Troca o modelo do jogador em tempo real (ex.: TochaHumano <-> Tocha ou Camaleao),
+-- mantendo posição, velocidade e vida atual do Humanoid.
+function Montador.trocarForma(jogador: Player, novoId: string, pastaModelos: Instance): Model
+	local antigo = jogador.Character
+	local humAntigo = if antigo then antigo:FindFirstChildOfClass("Humanoid") else nil
+	local rootAntigo = if antigo then antigo:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
+	local velLinear = if rootAntigo then rootAntigo.AssemblyLinearVelocity else Vector3.zero
+	local vidaAtual = if humAntigo then humAntigo.Health else nil
+	local vidaMax = if humAntigo then humAntigo.MaxHealth else nil
+
+	local modelo = Montador.aplicarNoJogador(jogador, novoId, pastaModelos, nil)
+
+	local humNovo = modelo:FindFirstChildOfClass("Humanoid")
+	if humNovo and vidaMax and vidaAtual then
+		humNovo.MaxHealth = vidaMax
+		humNovo.Health = math.clamp(vidaAtual, 0, vidaMax)
+	end
+	local rootNovo = modelo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if rootNovo then
+		rootNovo.AssemblyLinearVelocity = velLinear
 	end
 
 	return modelo

@@ -90,18 +90,47 @@ def espelhar_nome(parte: str) -> str:
 
 
 class Caixa:
-    __slots__ = ("parte", "centro", "tamanho", "cor", "neon")
+    __slots__ = ("parte", "centro", "tamanho", "cor", "neon", "rot", "dano", "aparece")
 
-    def __init__(self, parte, centro, tamanho, cor, neon):
+    def __init__(self, parte, centro, tamanho, cor, neon, rot=(0.0, 0.0, 0.0), dano=0, aparece=0):
         self.parte = parte
         self.centro = Vector(centro)
         self.tamanho = Vector(tamanho)
         self.cor = cor
         self.neon = neon
+        self.rot = tuple(rot)
+        self.dano = int(dano)
+        self.aparece = int(aparece)
+
+    def cantos_mundo(self):
+        meio = self.tamanho / 2
+        if self.rot == (0.0, 0.0, 0.0):
+            return [
+                Vector((
+                    self.centro.x + (meio.x if ix else -meio.x),
+                    self.centro.y + (meio.y if iy else -meio.y),
+                    self.centro.z + (meio.z if iz else -meio.z),
+                ))
+                for (ix, iy, iz) in _CANTOS
+            ]
+        m = _rot_r(*self.rot)
+        return [
+            self.centro + (m @ Vector((
+                meio.x if ix else -meio.x,
+                meio.y if iy else -meio.y,
+                meio.z if iz else -meio.z,
+            )))
+            for (ix, iy, iz) in _CANTOS
+        ]
 
     def limites(self):
-        meio = self.tamanho / 2
-        return self.centro - meio, self.centro + meio
+        if self.rot == (0.0, 0.0, 0.0):
+            meio = self.tamanho / 2
+            return self.centro - meio, self.centro + meio
+        pts = self.cantos_mundo()
+        lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+        hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+        return lo, hi
 
 
 class Personagem:
@@ -145,19 +174,28 @@ class Personagem:
 
     # ---------- caixas ----------
 
-    def caixa(self, parte, centro, tamanho, cor, neon=False, sim=False, var=True):
-        """Uma caixa pelo centro e tamanho. sim=True cria também a cópia espelhada
-        (troca Right/Left no nome da parte e inverte X)."""
+    def caixa(self, parte, centro, tamanho, cor, neon=False, sim=False, var=True,
+              rot=(0.0, 0.0, 0.0), dano=0, dano_sim=None, aparece=0, aparece_sim=None):
+        """Uma caixa pelo centro e tamanho. rot=(rx, ry, rz) em graus no espaço do Roblox.
+        dano: 0 = base (nunca quebra), 1/2/3 = quebra em 75%/50%/25% HP.
+        aparece: 0 = visível sempre, 1/2/3 = arranhão/rasgo que SURGE em 75%/50%/25% HP.
+        sim=True cria também a cópia espelhada em X (invertendo ry e rz)."""
         if parte not in PARTES:
             raise ValueError(f"{self.id}: parte desconhecida {parte!r}")
         nivel = 0 if (neon or not var) else self._rng.choice((-1, 0, 0, 1))
         cor_final = cor.lower() if neon else variar(cor, nivel)
-        self.caixas.append(Caixa(parte, centro, tamanho, cor_final, neon))
+        rx, ry, rz = rot
+        self.caixas.append(Caixa(parte, centro, tamanho, cor_final, neon, (rx, ry, rz), dano, aparece))
         if sim:
             cx, cy, cz = centro
-            if abs(cx) < 1e-6 and espelhar_nome(parte) == parte:
+            if abs(cx) < 1e-6 and abs(ry) < 1e-6 and abs(rz) < 1e-6 and espelhar_nome(parte) == parte:
                 return  # a cópia cairia exatamente em cima
-            self.caixas.append(Caixa(espelhar_nome(parte), (-cx, cy, cz), tamanho, cor_final, neon))
+            d_espelho = dano if dano_sim is None else dano_sim
+            a_espelho = aparece if aparece_sim is None else aparece_sim
+            self.caixas.append(
+                Caixa(espelhar_nome(parte), (-cx, cy, cz), tamanho, cor_final, neon,
+                      (rx, -ry, -rz), d_espelho, a_espelho)
+            )
 
     def bloco(self, parte, a, b, cor, **kw):
         """Uma caixa pelos cantos opostos a e b."""
@@ -171,12 +209,18 @@ class Personagem:
     def cores(self) -> set[str]:
         return {c.cor for c in self.caixas if not c.neon}
 
-    def limites_parte(self, parte, neon=None):
+    def limites_parte(self, parte, neon=None, dano=None, aparece=None):
         lo = Vector((1e9, 1e9, 1e9))
         hi = Vector((-1e9, -1e9, -1e9))
         achou = False
         for c in self.caixas:
-            if c.parte != parte or (neon is not None and c.neon != neon):
+            if c.parte != parte:
+                continue
+            if neon is not None and c.neon != neon:
+                continue
+            if dano is not None and c.dano != dano:
+                continue
+            if aparece is not None and c.aparece != aparece:
                 continue
             a, b = c.limites()
             lo = Vector(map(min, lo, a))
@@ -187,8 +231,8 @@ class Personagem:
     def validar(self):
         erros = []
         for p in PARTES:
-            if self.limites_parte(p, neon=False) is None:
-                erros.append(f"parte {p} sem nenhuma caixa (não-neon)")
+            if self.limites_parte(p, neon=False, dano=0, aparece=0) is None:
+                erros.append(f"parte {p} sem nenhuma caixa base (não-neon, dano=0, aparece=0)")
         for nome, _, _ in JUNTAS:
             if nome not in self.juntas:
                 erros.append(f"junta {nome} sem posição")
@@ -308,11 +352,7 @@ def malha_de_caixas(nome, caixas, centro_r: Vector, indice_paleta=None):
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
     for cx in caixas:
-        lo, hi = cx.limites()
-        verts = []
-        for (ix, iy, iz) in _CANTOS:
-            p = Vector((hi.x if ix else lo.x, hi.y if iy else lo.y, hi.z if iz else lo.z))
-            verts.append(bm.verts.new(r2b(p - centro_r)))
+        verts = [bm.verts.new(r2b(p - centro_r)) for p in cx.cantos_mundo()]
         coords = uv_da_cor(indice_paleta, cx.cor) if indice_paleta else ((0, 0), (1, 0), (1, 1), (0, 1))
         for f in _FACES:
             face = bm.faces.new([verts[i] for i in f])
@@ -341,23 +381,59 @@ def construir(p: Personagem, indice_paleta, caminho_paleta):
 
     mat_pal = material_paleta(caminho_paleta)
     objetos = {}
-    dados = {"partes": {}, "neon": {}}
+    dados = {"partes": {}, "neon": {}, "armadura": {}, "marcas": {}}
 
     for parte in PARTES:
-        caixas = [c for c in p.caixas if c.parte == parte and not c.neon]
-        lo, hi = p.limites_parte(parte, neon=False)
+        caixas = [c for c in p.caixas if c.parte == parte and not c.neon and c.dano == 0 and c.aparece == 0]
+        lo, hi = p.limites_parte(parte, neon=False, dano=0, aparece=0)
         centro = (lo + hi) / 2
         ob = malha_de_caixas(parte, caixas, centro, indice_paleta)
         ob.data.materials.append(mat_pal)
         objetos[parte] = ob
         dados["partes"][parte] = {"centro": centro, "tamanho": hi - lo, "tris": len(caixas) * 12}
 
-        # neon: uma malha por (parte, cor)
+        # placas destacáveis de armadura (dano = 1, 2, 3)
+        for nivel in (1, 2, 3):
+            lista_arm = [c for c in p.caixas if c.parte == parte and not c.neon and c.dano == nivel and c.aparece == 0]
+            if not lista_arm:
+                continue
+            nome_arm = f"Armadura_{parte}_N{nivel}"
+            alo = Vector((min(c.limites()[0].x for c in lista_arm), min(c.limites()[0].y for c in lista_arm),
+                          min(c.limites()[0].z for c in lista_arm)))
+            ahi = Vector((max(c.limites()[1].x for c in lista_arm), max(c.limites()[1].y for c in lista_arm),
+                          max(c.limites()[1].z for c in lista_arm)))
+            acentro = (alo + ahi) / 2
+            aob = malha_de_caixas(nome_arm, lista_arm, acentro, indice_paleta)
+            aob.data.materials.append(mat_pal)
+            objetos[nome_arm] = aob
+            dados["armadura"][nome_arm] = {
+                "parte": parte, "nivel": nivel, "centro": acentro, "tamanho": ahi - alo,
+            }
+
+        # marcas de rasgos e arranhões que SURGEM ao perder vida (aparece = 1, 2, 3)
+        for nivel in (1, 2, 3):
+            lista_m = [c for c in p.caixas if c.parte == parte and not c.neon and c.aparece == nivel]
+            if not lista_m:
+                continue
+            nome_m = f"Dano_{parte}_N{nivel}"
+            mlo = Vector((min(c.limites()[0].x for c in lista_m), min(c.limites()[0].y for c in lista_m),
+                          min(c.limites()[0].z for c in lista_m)))
+            mhi = Vector((max(c.limites()[1].x for c in lista_m), max(c.limites()[1].y for c in lista_m),
+                          max(c.limites()[1].z for c in lista_m)))
+            mcentro = (mlo + mhi) / 2
+            mob = malha_de_caixas(nome_m, lista_m, mcentro, indice_paleta)
+            mob.data.materials.append(mat_pal)
+            objetos[nome_m] = mob
+            dados["marcas"][nome_m] = {
+                "parte": parte, "nivel": nivel, "centro": mcentro, "tamanho": mhi - mlo,
+            }
+
+        # neon: uma malha por (parte, dano, cor)
         por_cor = {}
         for c in p.caixas:
             if c.parte == parte and c.neon:
-                por_cor.setdefault(c.cor, []).append(c)
-        for k, (cor, lista) in enumerate(sorted(por_cor.items()), start=1):
+                por_cor.setdefault((c.dano, c.cor), []).append(c)
+        for k, ((nivel_n, cor), lista) in enumerate(sorted(por_cor.items()), start=1):
             nome = f"Neon_{parte}_{k}"
             nlo = Vector((min(c.limites()[0].x for c in lista), min(c.limites()[0].y for c in lista),
                           min(c.limites()[0].z for c in lista)))
@@ -367,7 +443,9 @@ def construir(p: Personagem, indice_paleta, caminho_paleta):
             nob = malha_de_caixas(nome, lista, ncentro)
             nob.data.materials.append(material_neon(cor))
             objetos[nome] = nob
-            dados["neon"][nome] = {"parte": parte, "centro": ncentro, "tamanho": nhi - nlo, "cor": cor}
+            dados["neon"][nome] = {
+                "parte": parte, "nivel": nivel_n, "centro": ncentro, "tamanho": nhi - nlo, "cor": cor,
+            }
 
     raiz = p.juntas["Root"]
     tam_raiz = Vector((2, 2, 1)) * s
@@ -396,10 +474,35 @@ def aplicar_pose(p: Personagem, objetos, dados, pose: dict):
         local = Matrix.Translation(j) @ _rot_r(*pose.get(nome, (0, 0, 0))) @ Matrix.Translation(-j)
         mundo[p1] = mundo[p0] @ local
     for nome, ob in objetos.items():
-        parte = nome if nome in PARTES else dados["neon"][nome]["parte"]
-        centro = dados["partes"][nome]["centro"] if nome in PARTES else dados["neon"][nome]["centro"]
+        if nome in PARTES:
+            parte = nome
+            centro = dados["partes"][nome]["centro"]
+        elif nome in dados["armadura"]:
+            parte = dados["armadura"][nome]["parte"]
+            centro = dados["armadura"][nome]["centro"]
+        elif nome in dados["marcas"]:
+            parte = dados["marcas"][nome]["parte"]
+            centro = dados["marcas"][nome]["centro"]
+        else:
+            parte = dados["neon"][nome]["parte"]
+            centro = dados["neon"][nome]["centro"]
         m_r = mundo[parte] @ Matrix.Translation(centro)
         ob.matrix_world = R2B4 @ m_r @ R2B4.inverted()
+
+
+def aplicar_estagio_dano(objetos, dados, estagio: int):
+    """Atualiza visibilidade na prévia: oculta placas quebradas (dano <= estagio)
+    e revela rasgos/arranhões (aparece <= estagio)."""
+    for nome, ob in objetos.items():
+        oculto = False
+        if nome in dados["armadura"]:
+            oculto = 0 < dados["armadura"][nome]["nivel"] <= estagio
+        elif nome in dados["marcas"]:
+            oculto = dados["marcas"][nome]["nivel"] > estagio
+        elif nome in dados["neon"]:
+            oculto = 0 < dados["neon"][nome]["nivel"] <= estagio
+        ob.hide_render = oculto
+        ob.hide_viewport = oculto
 
 
 POSE_ACAO = {
@@ -541,8 +644,18 @@ def luau_personagem(p: Personagem, d) -> str:
     L.append("\t\tneon = {")
     for nome, q in d["neon"].items():
         r, g, b = hex_rgb(q["cor"])
-        L.append(f"\t\t\t{nome} = {{ parte = {_str(q['parte'])}, centro = {_v3(q['centro'])}, "
+        L.append(f"\t\t\t{nome} = {{ parte = {_str(q['parte'])}, nivel = {q['nivel']}, centro = {_v3(q['centro'])}, "
                  f"tamanho = {_v3(q['tamanho'])}, cor = Color3.fromRGB({r}, {g}, {b}) }},")
+    L.append("\t\t},")
+    L.append("\t\tarmadura = {")
+    for nome, q in d["armadura"].items():
+        L.append(f"\t\t\t{nome} = {{ parte = {_str(q['parte'])}, nivel = {q['nivel']}, centro = {_v3(q['centro'])}, "
+                 f"tamanho = {_v3(q['tamanho'])} }},")
+    L.append("\t\t},")
+    L.append("\t\tmarcas = {")
+    for nome, q in d["marcas"].items():
+        L.append(f"\t\t\t{nome} = {{ parte = {_str(q['parte'])}, nivel = {q['nivel']}, centro = {_v3(q['centro'])}, "
+                 f"tamanho = {_v3(q['tamanho'])} }},")
     L.append("\t\t},")
     L.append("\t\tjuntas = {")
     for nome, _, _ in JUNTAS:
@@ -561,7 +674,9 @@ CABECALHO_LUAU = """--!strict
 -- a malha de cada parte; o Montador usa isso para posicionar as MeshParts importadas do .fbx.
 
 export type Parte = { centro: Vector3, tamanho: Vector3 }
-export type Neon = { parte: string, centro: Vector3, tamanho: Vector3, cor: Color3 }
+export type Neon = { parte: string, nivel: number, centro: Vector3, tamanho: Vector3, cor: Color3 }
+export type Armadura = { parte: string, nivel: number, centro: Vector3, tamanho: Vector3 }
+export type Marca = { parte: string, nivel: number, centro: Vector3, tamanho: Vector3 }
 export type Personagem = {
 \tnome: string,
 \ttitulo: string,
@@ -574,6 +689,8 @@ export type Personagem = {
 \talturaQuadril: number,
 \tpartes: { [string]: Parte },
 \tneon: { [string]: Neon },
+\tarmadura: { [string]: Armadura },
+\tmarcas: { [string]: Marca },
 \tjuntas: { [string]: Vector3 },
 }
 

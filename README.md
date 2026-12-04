@@ -5,17 +5,18 @@ Jogo de Roblox assimétrico: um jogador sorteado vira o tirano cósmico e os out
 ## Estado atual
 
 - **Lobby "O Último Bastião":** ilha flutuante com céu estrelado, a Fenda no céu, praça circular, 8 monólitos (um por vaga), portal central, escadaria até o Trono Vazio, gárgulas aladas, colunata com estandartes, braseiros e um castelo em ruínas ao fundo.
-- **Modelagem de personagens (28 modelos voxel — 1 Vilão + 27 Heróis com nomes próprios):**
+- **Modelagem de personagens (30 modelos voxel — 2 Vilões + 28 modelos de Heróis com nomes próprios):**
   - Malhas voxel em `.fbx` geradas no Blender com textura de paleta embutida, separadas nas 15 partes do rig R15 + peças emissivas (`Neon_*`).
-  - **Vilão:** **Soberano de Ferro (`Soberano`)** — escala R15 normal (~6,0 studs): armadura de aço, máscara metálica, capuz/capa verde-esmeralda e energia arcana.
+  - **Vilões (2):** **Soberano de Ferro (`Soberano`)** (escala R15 normal, ~6,0 studs) e **Titã Eterno (`Tita`)** (escala 1,5x, ~8,8 studs, com armadura dourada, espada de lâmina dupla e manopla das 6 gemas).
   - **Vingadores e Guardiões (13):** **Forja Solar (`ForjaSolar`)**, **Tecelão Noturno (`Tecelao`)**, **Cronomante (`Cronomante`)**, **Corsário Estelar (`Corsario`)**, **Arauto do Trovão (`Arauto`)**, **Autômato Solar (`Automato`)**, **Dama do Caos (`DamaDoCaos`)**, **Colosso de Aço (`Colosso`, 1,35x)**, **Artilheiro Blindado (`Artilheiro`)**, **Olho de Rapina (`Rapina`)**, **Fúria Esmeralda (`Furia`, 1,45x)**, **Sentinela da Estrela (`Estrela`)** e **Asa Estelar (`AsaEstelar`)**.
   - **X-Men (10):** **Garra Selvagem (`Garra`)**, **Raio Rubi (`RaioRubi`)**, **Dama dos Ventos (`Tempesta`)**, **Senhor Magnético (`Magnetico`)**, **Saltador Azul (`Saltador`)**, **Mentor Mental (`Mentor`)**, **Ás Cinético (`Baralho`)**, **Chama Psíquica (`Fenix`)**, **Toque Rebelde (`Sifao`)** e **Face Branca (`Camaleao`)**.
-  - **Quarteto (4):** **Mente Elástica (`Elastico`)**, **Escudo Astral (`Invisivel`)**, **Chama Viva (`Tocha`)** e **Montanha Viva (`Rocha`, 1,35x)**.
+  - **Quarteto (5 modelos):** **Mente Elástica (`Elastico`)**, **Escudo Astral (`Invisivel`)**, **Chama Viva (`TochaHumano` ↔ `Tocha`, com troca de forma via `Montador.trocarForma`)** e **Montanha Viva (`Rocha`, 1,35x)**.
 - **Scripts:**
   - `src/server/LobbyMonolitos.server.luau`: acende uma runa por jogador no servidor.
   - `src/client/LobbyAmbiente.client.luau`: anima as rochas flutuantes, o portal e a Fenda. Respeita a opção de movimento reduzido.
-  - `src/server/Personagens/Dados.luau`: medidas exatas (centros, tamanhos, juntas e peças neon) geradas automaticamente a partir do Blender.
-  - `src/server/Personagens/Montador.luau`: monta um `Model` jogável em rig R15 (`Humanoid`, `HumanoidRootPart`, `Motor6D`, `RigAttachment` e `WeldConstraint` para as peças neon) a partir das `MeshPart`s importadas do `.fbx`.
+  - `src/server/Personagens/Dados.luau`: medidas exatas (centros, tamanhos, juntas, placas quebráveis e peças neon) geradas automaticamente a partir do Blender.
+  - `src/server/Personagens/Montador.luau`: monta um `Model` jogável em rig R15 (`Humanoid`, `HumanoidRootPart`, `Motor6D`, `RigAttachment`, peças de armadura quebrável e `WeldConstraint` para as peças neon) a partir das `MeshPart`s importadas do `.fbx`.
+  - `src/server/Personagens/ArmaduraQuebravel.luau`: escuta `Humanoid.HealthChanged` e solta fisicamente com faíscas as camadas externas de armadura/traje em **75%**, **50%** e **25% de vida** (e reconstrói ao curar). Nos heróis de roupa/traje (e no `Furia`), as peças `Dano_*` começam invisíveis e vão revelando **rasgos no traje, arranhões e ferimentos** nesses mesmos estágios (geradas por `marcas_de_batalha` em `modelagem/personagens/_detalhes.py`).
 
 ## Estrutura
 
@@ -39,8 +40,8 @@ O mapa fica no arquivo `.rbxl` dentro de `place/`. Os scripts ficam em `src/` co
 ## Como importar e montar os personagens no Studio
 
 1. No Roblox Studio, abra **Home > Import 3D** e importe cada arquivo de `modelagem/saida/fbx/<Id>.fbx` (os `.fbx` já saem orientados em `+Y` para cima, `-Z` frente, escala em studs e paleta embutida).
-2. Coloque os 28 modelos importados dentro de uma pasta no Studio (por exemplo `ServerStorage.ModelosPersonagens`), mantendo o nome do ID definido em `Dados.luau` (`Soberano`, `Estrela`, `AsaEstelar`, `Garra`, `RaioRubi`, `Elastico`, `Rocha`, etc.).
-3. No servidor, use `Montador.montar(id, origem)` ou `Montador.aplicarNoJogador(player, id, pastaModelos, destinoChao)` para gerar o personagem R15 completo.
+2. Coloque os 30 modelos importados dentro de uma pasta no Studio (por exemplo `ServerStorage.ModelosPersonagens`), mantendo o nome do ID definido em `Dados.luau` (`Soberano`, `Tita`, `TochaHumano`, `Tocha`, `Estrela`, `AsaEstelar`, `Garra`, etc.).
+3. No servidor, use `Montador.montar(id, origem)`, `Montador.aplicarNoJogador(player, id, pastaModelos, destinoChao)` ou `Montador.trocarForma(player, novoId, pastaModelos)` (para transformações em jogo, como `TochaHumano` ↔ `Tocha`).
 4. Para editar qualquer personagem e regenerar os `.fbx`, prévias e `Dados.luau`, rode:
 
 ```powershell

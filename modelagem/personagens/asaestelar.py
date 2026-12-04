@@ -1,17 +1,15 @@
-"""Asa Estelar, capitão voador alado (segundo Capitão — estilo Sam).
+"""Asa Estelar — capitão alado de alto detalhe + desgaste em 3 estágios.
 
-Traje tático branco, azul-marinho e vermelho com estrela no peito, óculos
-táticos de visor vermelho, grandes asas mecânicas abertas nas costas com
-propulsor azul e o escudo redondo tricolor no antebraço esquerdo.
+Placas táticas branco/azul/vermelho, grandes asas mecânicas inclinadas com
+penas destacáveis sob dano, escudo redondo de 8 lados, punhos com dedos e
+óculos táticos vermelhos que estilhaçam em 25% HP!
 """
 
 from voxel import Personagem
-from personagens._base import (
-    ESQUELETO, CABECA, TRONCO, CINTURA, BRACO, ANTEBRACO, MAO, COXA, CANELA, PE,
-    bloco, inflar, corpo_padrao, boca,
-)
+from personagens._detalhes import bota_chanfrada, mao_fechada, rosto_esculpido, marcas_de_batalha
 
 PELE = "#704832"
+PELE_ESC = "#543523"
 CABELO = "#181519"
 BRANCO = "#eceff5"
 BRANCO_ESC = "#c5cdd9"
@@ -31,102 +29,83 @@ def criar():
         nome="Asa Estelar",
         titulo="Capitão Alado",
         papel="Mobilidade",
-        descricao="Cruza o céu em alta velocidade com asas de liga leve e mergulha com o escudo em impacto supersônico.",
+        descricao="Cruza o céu com asas mecânicas e escudo. Sob fogo pesado, as penas externas das asas e o visor estilhaçam.",
         semente=119,
     )
-    c.esqueleto(**ESQUELETO)
-
-    corpo_padrao(
-        c,
-        pele=PELE,
-        tronco=BRANCO,
-        cintura=AZUL,
-        braco=BRANCO,
-        antebraco=AZUL,
-        mao=AZUL,
-        coxa=AZUL,
-        canela=AZUL,
-        pe=METAL_ESC,
+    c.esqueleto(
+        raiz=2.55, cintura=2.85, pescoco=4.3,
+        ombro=(1.42, 4.0), cotovelo=(1.44, 3.15), pulso=(1.44, 2.3),
+        quadril=(0.52, 2.3), joelho=(0.52, 1.3), tornozelo=(0.52, 0.4),
     )
 
-    # ---------------- botas táticas ----------------
-    P = "RightFoot"
-    c.bloco(P, (0.04, 0.0, -0.76), (0.96, 0.4, 0.48), METAL_ESC, sim=True)
-    c.bloco(P, (0.08, 0.24, -0.78), (0.92, 0.36, -0.45), VERMELHO, sim=True)
+    bota_chanfrada(c, "RightFoot", METAL_ESC, VERMELHO, "#1a1d24", BRANCO, x0=0.04, x1=0.98, y1=0.4)
 
     P = "RightLowerLeg"
-    bloco(c, P, inflar(CANELA, 0.03), AZUL, sim=True)
-    c.bloco(P, (0.16, 1.06, -0.52), (0.84, 1.36, -0.38), BRANCO, sim=True)        # joelheira branca
-    c.bloco(P, (0.06, 0.56, -0.46), (0.94, 0.68, 0.46), VERMELHO, sim=True)
+    c.bloco(P, (0.08, 0.4, -0.43), (0.96, 1.32, 0.43), AZUL, sim=True)
+    c.caixa(P, (0.52, 1.22, -0.51), (0.68, 0.3, 0.14), BRANCO, rot=(8, 0, 0), sim=True, dano=1, dano_sim=2)
+    c.bloco(P, (0.06, 0.56, -0.46), (0.98, 0.68, 0.46), VERMELHO, sim=True, dano=2, dano_sim=3)
 
     P = "RightUpperLeg"
-    bloco(c, P, inflar(COXA, 0.03), AZUL, sim=True)
-    c.bloco(P, (0.86, 1.44, -0.2), (1.0, 2.24, 0.2), BRANCO, sim=True)
+    c.bloco(P, (0.06, 1.3, -0.45), (0.98, 2.32, 0.45), AZUL, sim=True)
+    c.bloco(P, (0.88, 1.44, -0.2), (1.02, 2.24, 0.2), BRANCO, sim=True, dano=2)
 
-    # ---------------- cinturão ----------------
     P = "LowerTorso"
-    bloco(c, P, inflar(CINTURA, 0.04), AZUL)
-    c.bloco(P, (-1.06, 2.58, -0.56), (1.06, 2.86, 0.56), VERMELHO)
+    c.bloco(P, (-1.02, 2.26, -0.52), (1.02, 2.86, 0.52), AZUL)
+    c.caixa(P, (0.36, 2.68, -0.58), (0.76, 0.2, 0.1), VERMELHO, rot=(0, 0, 14), sim=True, dano=2, dano_sim=3)
     c.bloco(P, (-0.22, 2.52, -0.62), (0.22, 2.88, -0.54), PRATA)
 
-    # ---------------- tronco (peitoral branco com V vermelho/azul + ASAS MECÂNICAS!) ----------------
     P = "UpperTorso"
-    bloco(c, P, inflar(TRONCO, 0.04), BRANCO)
-    # painéis azuis no abdômen e V vermelho no peito
-    c.bloco(P, (-0.98, 2.86, -0.63), (0.98, 3.44, -0.54), AZUL)
-    c.bloco(P, (-0.98, 3.44, -0.64), (0.98, 4.28, -0.54), BRANCO)
-    c.bloco(P, (0.46, 3.44, -0.66), (0.96, 4.24, -0.58), VERMELHO, sim=True)
-    # estrela prateada central
-    c.bloco(P, (-0.12, 3.6, -0.69), (0.12, 4.14, -0.6), AZUL_CLARO)
-    c.bloco(P, (-0.26, 3.78, -0.69), (0.26, 3.96, -0.6), AZUL_CLARO)
-    # mochila propulsora + GRANDES ASAS MECÂNICAS ABERTAS EM DEGRAUS!
+    c.bloco(P, (-1.02, 2.85, -0.56), (1.02, 4.3, 0.56), AZUL)
+    c.caixa(P, (0.52, 3.88, -0.63), (0.94, 0.82, 0.14), BRANCO, rot=(6, -6, 0), sim=True, dano=3)
+    c.caixa(P, (0.72, 3.86, -0.67), (0.52, 0.78, 0.1), VERMELHO, rot=(6, -6, 8), sim=True, dano=2, dano_sim=3)
+    c.caixa(P, (0.0, 3.88, -0.7), (0.24, 0.52, 0.1), AZUL_CLARO)
+    c.caixa(P, (0.0, 3.88, -0.7), (0.52, 0.24, 0.1), AZUL_CLARO)
+    # mochila + asas mecânicas com penas que quebram progressivamente!
     c.bloco(P, (-0.64, 3.06, 0.58), (0.64, 4.24, 0.94), METAL_ESC)
-    c.bloco(P, (-0.34, 2.82, 0.68), (0.34, 3.12, 0.88), JATO, neon=True)          # propulsor central
-    for sx in (-1, 1):
-        # 4 painéis de penas metálicas abrindo para os lados e para cima (escalonados em Z sem z-fighting)
-        c.bloco(P, (sx * 0.62, 3.74, 0.72), (sx * 1.68, 4.26, 0.88), METAL)
-        c.bloco(P, (sx * 1.48, 3.92, 0.75), (sx * 2.62, 4.52, 0.85), BRANCO)
-        c.bloco(P, (sx * 2.38, 4.14, 0.77), (sx * 3.46, 4.82, 0.83), VERMELHO)
-        c.bloco(P, (sx * 1.24, 3.42, 0.78), (sx * 2.32, 3.88, 0.84), METAL)
-        c.bloco(P, (sx * 2.1, 3.62, 0.79), (sx * 3.06, 4.12, 0.83), BRANCO_ESC)
-        c.bloco(P, (sx * 1.6, 4.38, 0.72), (sx * 2.48, 4.54, 0.9), JATO, neon=True)  # faixa de energia na asa
+    c.bloco(P, (-0.34, 2.82, 0.68), (0.34, 3.12, 0.88), JATO, neon=True)
+    for sx, d_ext, d_med in ((-1, 2, 3), (1, 1, 2)):
+        c.caixa(P, (sx * 1.15, 4.0, 0.8), (1.1, 0.52, 0.14), METAL, rot=(0, sx * -8, sx * 8))
+        c.caixa(P, (sx * 2.05, 4.24, 0.84), (1.16, 0.58, 0.11), BRANCO, rot=(0, sx * -10, sx * 12), dano=d_med)
+        c.caixa(P, (sx * 2.94, 4.52, 0.88), (1.1, 0.64, 0.08), VERMELHO, rot=(0, sx * -12, sx * 14), dano=d_ext)
+        c.caixa(P, (sx * 1.78, 3.66, 0.86), (1.08, 0.44, 0.09), METAL, rot=(0, sx * -10, sx * 10), dano=d_med)
+        c.caixa(P, (sx * 2.58, 3.9, 0.89), (0.98, 0.48, 0.07), BRANCO_ESC, rot=(0, sx * -12, sx * 12), dano=d_ext)
+        c.caixa(P, (sx * 2.04, 4.48, 0.84), (0.88, 0.14, 0.14), JATO, neon=True,
+                rot=(0, sx * -10, sx * 12), dano=d_med)
 
-    # ---------------- braços ----------------
     P = "RightUpperArm"
-    bloco(c, P, inflar(BRACO, 0.04), BRANCO, sim=True)
-    c.bloco(P, (0.98, 3.88, -0.46), (1.9, 4.36, 0.46), VERMELHO, sim=True)
+    c.bloco(P, (1.04, 3.15, -0.38), (1.82, 4.28, 0.38), BRANCO, sim=True)
+    c.caixa(P, (1.48, 4.14, 0.0), (0.98, 0.48, 0.96), VERMELHO, rot=(0, 0, -8), sim=True, dano=1, dano_sim=2)
 
     P = "RightLowerArm"
-    bloco(c, P, inflar(ANTEBRACO, 0.04), AZUL, sim=True)
-    c.bloco(P, (0.98, 2.34, -0.45), (1.82, 2.52, 0.45), VERMELHO, sim=True)
+    c.bloco(P, (1.04, 2.3, -0.4), (1.82, 3.15, 0.4), AZUL, sim=True)
+    c.bloco(P, (1.0, 2.34, -0.45), (1.86, 2.52, 0.45), VERMELHO, sim=True, dano=2, dano_sim=1)
 
-    # ---------------- escudo redondo no antebraço esquerdo ----------------
+    mao_fechada(c, "RightHand", 1.44, 2.3, AZUL, AZUL_CLARO, "#11244a", sim=True)
+
+    # escudo redondo de 8 lados no antebraço esquerdo
     P = "LeftLowerArm"
-    x0, x1 = -2.06, -1.9
+    x0, x1 = -2.08, -1.92
     cy, cz = 2.66, 0.0
-    c.bloco(P, (x1, cy - 0.14, -0.22), (-1.78, cy + 0.14, 0.22), METAL_ESC)
-    c.bloco(P, (x0, cy - 0.94, cz - 0.56), (x1, cy + 0.94, cz + 0.56), VERMELHO)
-    c.bloco(P, (x0, cy - 0.56, cz - 0.94), (x1, cy + 0.56, cz + 0.94), VERMELHO)
-    c.bloco(P, (x0, cy - 0.76, cz - 0.76), (x1, cy + 0.76, cz + 0.76), VERMELHO)
-    c.bloco(P, (x0 - 0.03, cy - 0.72, cz - 0.42), (x0 + 0.02, cy + 0.72, cz + 0.42), BRANCO)
-    c.bloco(P, (x0 - 0.03, cy - 0.42, cz - 0.72), (x0 + 0.02, cy + 0.42, cz + 0.72), BRANCO)
-    c.bloco(P, (x0 - 0.03, cy - 0.58, cz - 0.58), (x0 + 0.02, cy + 0.58, cz + 0.58), BRANCO)
-    c.bloco(P, (x0 - 0.06, cy - 0.52, cz - 0.32), (x0 - 0.01, cy + 0.52, cz + 0.32), VERMELHO)
-    c.bloco(P, (x0 - 0.06, cy - 0.32, cz - 0.52), (x0 - 0.01, cy + 0.32, cz + 0.52), VERMELHO)
-    c.bloco(P, (x0 - 0.09, cy - 0.32, cz - 0.32), (x0 - 0.04, cy + 0.32, cz + 0.32), AZUL_CLARO)
-    c.bloco(P, (x0 - 0.13, cy - 0.2, cz - 0.07), (x0 - 0.07, cy + 0.2, cz + 0.07), PRATA)
-    c.bloco(P, (x0 - 0.13, cy - 0.07, cz - 0.2), (x0 - 0.07, cy + 0.07, cz + 0.2), PRATA)
+    c.bloco(P, (x1, cy - 0.14, -0.22), (-1.8, cy + 0.14, 0.22), METAL_ESC)
+    for ang in (0, 45):
+        c.caixa(P, ((x0 + x1) / 2, cy, cz), (0.14, 1.52, 1.52), VERMELHO, rot=(ang, 0, 0))
+        c.caixa(P, (x0 - 0.02, cy, cz), (0.08, 1.16, 1.16), BRANCO, rot=(ang, 0, 0))
+        c.caixa(P, (x0 - 0.05, cy, cz), (0.08, 0.84, 0.84), VERMELHO, rot=(ang, 0, 0))
+        c.caixa(P, (x0 - 0.08, cy, cz), (0.08, 0.54, 0.54), AZUL_CLARO, rot=(ang, 0, 0))
+    c.caixa(P, (x0 - 0.12, cy, cz), (0.08, 0.34, 0.11), PRATA)
+    c.caixa(P, (x0 - 0.12, cy, cz), (0.08, 0.11, 0.34), PRATA)
 
-    # ---------------- cabeça (capuz branco aberto no topo + óculos táticos vermelhos + cavanhaque) ----------------
+    # cabeça: rosto detalhado + capuz branco e óculos vermelhos que quebram em dano=3!
     P = "Head"
-    boca(c, "#402619", y=4.54, larg=0.3, alt=0.06)
-    c.bloco(P, (-0.34, 4.34, -0.7), (0.34, 4.46, -0.62), CABELO)                  # cavanhaque curto
-    # capuz branco-azul envolvendo bochechas e nuca com cabelo curto no topo
-    c.bloco(P, (-0.71, 4.44, -0.35), (0.71, 5.42, 0.73), BRANCO)
-    c.bloco(P, (0.54, 4.44, -0.69), (0.71, 5.2, -0.3), BRANCO_ESC, sim=True)
-    c.bloco(P, (-0.64, 5.44, -0.62), (0.64, 5.74, 0.66), CABELO)                  # cabelo curto
-    # óculos táticos vermelhos brilhantes
-    c.bloco(P, (-0.72, 4.88, -0.76), (0.72, 5.2, -0.62), METAL_ESC)
-    c.bloco(P, (0.08, 4.92, -0.8), (0.62, 5.16, -0.7), VISOR, neon=True, sim=True)
+    c.bloco(P, (-0.62, 4.3, -0.62), (0.62, 5.54, 0.62), PELE)
+    rosto_esculpido(c, PELE, PELE_ESC, "#261812", CABELO, cor_boca="#402619", z_frente=-0.62)
+    c.bloco(P, (-0.34, 4.34, -0.68), (0.34, 4.46, -0.6), CABELO)
+    c.bloco(P, (-0.64, 5.44, -0.62), (0.64, 5.74, 0.66), CABELO)
+    c.bloco(P, (-0.71, 4.44, -0.35), (0.71, 5.42, 0.73), BRANCO, dano=3)
+    c.bloco(P, (0.54, 4.44, -0.69), (0.71, 5.2, -0.3), BRANCO_ESC, sim=True, dano=2, dano_sim=3)
+    c.bloco(P, (-0.72, 4.88, -0.76), (0.72, 5.2, -0.62), METAL_ESC, dano=3)
+    c.bloco(P, (0.08, 4.92, -0.8), (0.62, 5.16, -0.7), VISOR, neon=True, sim=True, dano=3)
 
+    # rasgos no traje, arranhões e ferimentos em 75% / 50% / 25% de vida
+    marcas_de_batalha(c, (PELE, PELE_ESC))
     return c
