@@ -5,20 +5,12 @@ Jogo de Roblox assimétrico: um jogador sorteado vira o tirano cósmico e os out
 ## Estado atual
 
 - **Lobby "O Último Bastião":** ilha flutuante com céu estrelado, a Fenda no céu, praça circular, 8 monólitos (um por vaga), portal central, escadaria até o Trono Vazio, gárgulas aladas, colunata com estandartes, braseiros e um castelo em ruínas ao fundo.
-- **Modelagem de personagens (12 modelos voxel — 1 Vilão + 11 Heróis com nomes próprios):**
+- **Modelagem de personagens (28 modelos voxel — 1 Vilão + 27 Heróis com nomes próprios):**
   - Malhas voxel em `.fbx` geradas no Blender com textura de paleta embutida, separadas nas 15 partes do rig R15 + peças emissivas (`Neon_*`).
-  - **Soberano de Ferro (`Soberano`)** — Vilão chefe em escala R15 normal (~6,0 studs): armadura de aço, máscara metálica, capuz/capa verde-esmeralda e energia arcana.
-  - **Forja Solar (`ForjaSolar`)** — Dano: armadura tecnológica vermelho/dourado com reator ciano e propulsores.
-  - **Tecelão Noturno (`Tecelao`)** — Controle: traje acrobático vermelho/azul-marinho com lentes brancas e lançadores nos pulsos.
-  - **Cronomante (`Cronomante`)** — Controle: túnica índigo, medalhão verde do tempo, capa vermelha em camadas e mandalas laranja.
-  - **Corsário Estelar (`Corsario`)** — Dano: jaqueta vinho, máscara espacial com visor vermelho e pistolas elementais duplas.
-  - **Arauto do Trovão (`Arauto`)** — Dano: armadura nórdica aço com discos prateados, capa vermelha e machado-martelo elétrico.
-  - **Autômato Solar (`Automato`)** — Controle: corpo sintético verde/carmesim com gema solar na testa e capa dourada.
-  - **Dama do Caos (`DamaDoCaos`)** — Controle: sobretudo escarlate, tiara pontiaguda e esferas de magia caótica nas mãos.
-  - **Colosso de Aço (`Colosso`)** — Tanque em escala 1,35x (~7,3 studs): armadura pesada vermelho/dourado com grande reator e punhos colossais.
-  - **Artilheiro Blindado (`Artilheiro`)** — Dano: armadura tática chumbo/prata com visor vermelho e canhão giratório no ombro.
-  - **Olho de Rapina (`Rapina`)** — Dano: traje tático grafite e roxo, óculos táticos, aljava nas costas e arco composto com flecha.
-  - **Fúria Esmeralda (`Furia`)** — Tanque em escala 1,45x (~8,7 studs): gigante musculoso verde com bermuda roxa rasgada e punhos colossais.
+  - **Vilão:** **Soberano de Ferro (`Soberano`)** — escala R15 normal (~6,0 studs): armadura de aço, máscara metálica, capuz/capa verde-esmeralda e energia arcana.
+  - **Vingadores e Guardiões (13):** **Forja Solar (`ForjaSolar`)**, **Tecelão Noturno (`Tecelao`)**, **Cronomante (`Cronomante`)**, **Corsário Estelar (`Corsario`)**, **Arauto do Trovão (`Arauto`)**, **Autômato Solar (`Automato`)**, **Dama do Caos (`DamaDoCaos`)**, **Colosso de Aço (`Colosso`, 1,35x)**, **Artilheiro Blindado (`Artilheiro`)**, **Olho de Rapina (`Rapina`)**, **Fúria Esmeralda (`Furia`, 1,45x)**, **Sentinela da Estrela (`Estrela`)** e **Asa Estelar (`AsaEstelar`)**.
+  - **X-Men (10):** **Garra Selvagem (`Garra`)**, **Raio Rubi (`RaioRubi`)**, **Dama dos Ventos (`Tempesta`)**, **Senhor Magnético (`Magnetico`)**, **Saltador Azul (`Saltador`)**, **Mentor Mental (`Mentor`)**, **Ás Cinético (`Baralho`)**, **Chama Psíquica (`Fenix`)**, **Toque Rebelde (`Sifao`)** e **Face Branca (`Camaleao`)**.
+  - **Quarteto (4):** **Mente Elástica (`Elastico`)**, **Escudo Astral (`Invisivel`)**, **Chama Viva (`Tocha`)** e **Montanha Viva (`Rocha`, 1,35x)**.
 - **Scripts:**
   - `src/server/LobbyMonolitos.server.luau`: acende uma runa por jogador no servidor.
   - `src/client/LobbyAmbiente.client.luau`: anima as rochas flutuantes, o portal e a Fenda. Respeita a opção de movimento reduzido.
@@ -47,7 +39,7 @@ O mapa fica no arquivo `.rbxl` dentro de `place/`. Os scripts ficam em `src/` co
 ## Como importar e montar os personagens no Studio
 
 1. No Roblox Studio, abra **Home > Import 3D** e importe cada arquivo de `modelagem/saida/fbx/<Id>.fbx` (os `.fbx` já saem orientados em `+Y` para cima, `-Z` frente, escala em studs e paleta embutida).
-2. Coloque os 12 modelos importados dentro de uma pasta no Studio (por exemplo `ServerStorage.ModelosPersonagens`), mantendo o nome do ID (`Soberano`, `ForjaSolar`, `Tecelao`, `Cronomante`, `Corsario`, `Arauto`, `Automato`, `DamaDoCaos`, `Colosso`, `Artilheiro`, `Rapina`, `Furia`).
+2. Coloque os 28 modelos importados dentro de uma pasta no Studio (por exemplo `ServerStorage.ModelosPersonagens`), mantendo o nome do ID definido em `Dados.luau` (`Soberano`, `Estrela`, `AsaEstelar`, `Garra`, `RaioRubi`, `Elastico`, `Rocha`, etc.).
 3. No servidor, use `Montador.montar(id, origem)` ou `Montador.aplicarNoJogador(player, id, pastaModelos, destinoChao)` para gerar o personagem R15 completo.
 4. Para editar qualquer personagem e regenerar os `.fbx`, prévias e `Dados.luau`, rode:
 

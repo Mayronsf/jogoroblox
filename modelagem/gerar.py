@@ -20,6 +20,7 @@ import voxel  # noqa: E402
 
 # Ordem do elenco (também é a ordem no Dados.luau)
 ELENCO = [
+    # Vilão + Vingadores / Guardião
     "soberano",
     "forjasolar",
     "tecelao",
@@ -32,6 +33,24 @@ ELENCO = [
     "artilheiro",
     "rapina",
     "furia",
+    "estrela",
+    "asaestelar",
+    # X-Men
+    "garra",
+    "raiorubi",
+    "tempesta",
+    "magnetico",
+    "saltador",
+    "mentor",
+    "baralho",
+    "fenix",
+    "sifao",
+    "camaleao",
+    # Quarteto
+    "elastico",
+    "invisivel",
+    "tocha",
+    "rocha",
 ]
 
 SAIDA = os.path.join(AQUI, "saida")
@@ -74,39 +93,55 @@ def previas(p, objetos, dados, destino):
 
 
 def foto_elenco(pers, indice, caminho_paleta, destino):
-    """Renderiza o elenco inteiro lado a lado na escala real (Tirano 2,6x + 7 heróis)."""
+    """Renderiza o elenco inteiro em duas fileiras organizadas (14 atrás + 14 na frente)."""
     import bpy
     from mathutils import Vector
 
     voxel.limpar_cena()
-    # posiciona os 12 personagens lado a lado com folga proporcional à escala de cada um
-    larguras = [4.6 * (1.42 if p.escala > 1.2 else 1.0) for p in pers]
-    total = sum(larguras)
-    x_cur = -total / 2.0
+    metade = (len(pers) + 1) // 2
+    filas = [
+        (pers[:metade], 9.2, 6.0),   # fila de cima (elevada para aparecer de corpo inteiro)
+        (pers[metade:], 0.0, 0.0),   # fila de baixo
+    ]
+
+    max_largura = 0.0
     deslocamentos = []
-    for p, w in zip(pers, larguras):
-        deslocamentos.append((p, Vector((x_cur + w / 2.0, 0.0, 0.0))))
-        x_cur += w
+    for fila, y_base, z_base in filas:
+        larguras = []
+        for p in fila:
+            if p.id == "AsaEstelar":
+                larguras.append(7.4)
+            elif p.escala > 1.2:
+                larguras.append(6.4)
+            elif p.id == "Fenix":
+                larguras.append(5.8)
+            else:
+                larguras.append(4.6)
+        total = sum(larguras)
+        max_largura = max(max_largura, total)
+        x_cur = -total / 2.0
+        for p, w in zip(fila, larguras):
+            deslocamentos.append((p, Vector((x_cur + w / 2.0, y_base, z_base))))
+            x_cur += w
 
     for p, off in deslocamentos:
-        # recria a partir do módulo para evitar escalar duas vezes
         objs, _ = voxel.construir(p, indice, caminho_paleta)
         desl_b = voxel.r2b(off)
         for ob in objs.values():
             ob.location += desl_b
 
-    voxel.preparar_render(2600, 720)
+    voxel.preparar_render(2800, 1260)
     cena = bpy.context.scene
     cam_dado = bpy.data.cameras.new("CamElenco")
     cam_dado.type = "ORTHO"
-    cam_dado.ortho_scale = total + 6.0
+    cam_dado.ortho_scale = max_largura + 6.0
     cam = bpy.data.objects.new("CamElenco", cam_dado)
     cena.collection.objects.link(cam)
-    alvo = voxel.r2b(Vector((0.0, 3.8, 0.0)))
-    pos = alvo + Vector((0.0, -54.0, 5.5))
+    alvo = voxel.r2b(Vector((0.0, 8.2, 3.0)))
+    pos = alvo + Vector((0.0, -75.0, 4.0))
     cam.location = pos
     cam.rotation_euler = (alvo - pos).to_track_quat("-Z", "Y").to_euler()
-    cam_dado.clip_end = 200.0
+    cam_dado.clip_end = 250.0
     cena.camera = cam
     cena.render.filepath = destino
     bpy.ops.render.render(write_still=True)
