@@ -30,6 +30,8 @@ ELENCO = [
     "damadocao",
     "colosso",
     "artilheiro",
+    "rapina",
+    "furia",
 ]
 
 SAIDA = os.path.join(AQUI, "saida")
@@ -77,13 +79,14 @@ def foto_elenco(pers, indice, caminho_paleta, destino):
     from mathutils import Vector
 
     voxel.limpar_cena()
-    # posiciona os 10 personagens lado a lado (Soberano na ponta esquerda, separado por um leve espaço)
-    espaco = 4.6
-    meio = (len(pers) - 1) / 2.0
+    # posiciona os 12 personagens lado a lado com folga proporcional à escala de cada um
+    larguras = [4.6 * (1.42 if p.escala > 1.2 else 1.0) for p in pers]
+    total = sum(larguras)
+    x_cur = -total / 2.0
     deslocamentos = []
-    for i, p in enumerate(pers):
-        dx = (i - meio) * espaco
-        deslocamentos.append((p, Vector((dx, 0.0, 0.0))))
+    for p, w in zip(pers, larguras):
+        deslocamentos.append((p, Vector((x_cur + w / 2.0, 0.0, 0.0))))
+        x_cur += w
 
     for p, off in deslocamentos:
         # recria a partir do módulo para evitar escalar duas vezes
@@ -92,15 +95,15 @@ def foto_elenco(pers, indice, caminho_paleta, destino):
         for ob in objs.values():
             ob.location += desl_b
 
-    voxel.preparar_render(2400, 720)
+    voxel.preparar_render(2600, 720)
     cena = bpy.context.scene
     cam_dado = bpy.data.cameras.new("CamElenco")
     cam_dado.type = "ORTHO"
-    cam_dado.ortho_scale = 50.0
+    cam_dado.ortho_scale = total + 6.0
     cam = bpy.data.objects.new("CamElenco", cam_dado)
     cena.collection.objects.link(cam)
-    alvo = voxel.r2b(Vector((0.0, 3.6, 0.0)))
-    pos = alvo + Vector((0.0, -48.0, 5.5))
+    alvo = voxel.r2b(Vector((0.0, 3.8, 0.0)))
+    pos = alvo + Vector((0.0, -54.0, 5.5))
     cam.location = pos
     cam.rotation_euler = (alvo - pos).to_track_quat("-Z", "Y").to_euler()
     cam_dado.clip_end = 200.0
