@@ -1,0 +1,54 @@
+{
+ "sounds": [
+  {
+   "name": "soco_pesado",
+   "want": "a heavy powerful punch",
+   "sound": "hit/crit"
+  },
+  {
+   "name": "raio_loop",
+   "want": "a sustained sci-fi laser beam humming",
+   "sound": "laser/beam",
+   "loop": true,
+   "dur": 2
+  },
+  {
+   "name": "missil",
+   "want": "a big deep whoosh",
+   "sound": "whoosh_big/jet"
+  },
+  {
+   "name": "escudo",
+   "recipe": "shield_up"
+  },
+  {
+   "name": "escudo_acerto",
+   "recipe": "shield_hit"
+  },
+  {
+   "name": "portal",
+   "recipe": "magic_portal"
+  },
+  {
+   "name": "propulsor_loop",
+   "want": "the low hum of a spaceship engine room",
+   "sound": "space_hum/ship",
+   "loop": true,
+   "dur": 3
+  },
+  {
+   "name": "bola_fogo",
+   "recipe": "fireball_spell"
+  },
+  {
+   "name": "joia",
+   "want": "a magic sparkle, 1.5 seconds",
+   "sound": "sparkle/magic",
+   "dur": 1.5
+  },
+  {
+   "name": "unifeixe",
+   "recipe": "warp_drive"
+  }
+ ]
+}

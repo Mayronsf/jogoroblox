@@ -1,0 +1,23 @@
+{"sounds": [
+ {"name": "soco", "want": "a punch hitting a body", "n": 4},
+ {"name": "golpe_ar", "want": "a stick swung through the air", "n": 4},
+ {"name": "soco_pesado", "want": "a heavy punch impact, bigger"},
+ {"name": "espada", "want": "a sword swing", "n": 3},
+ {"name": "metal_acerto", "want": "a metal pipe hit", "n": 4},
+ {"name": "tiro_energia", "want": "a laser shot", "n": 3},
+ {"name": "raio_loop", "want": "a seamless loop of an electric hum, 2 seconds", "loop": true},
+ {"name": "missil", "want": "a small rocket launch"},
+ {"name": "explosao", "want": "an explosion", "n": 3},
+ {"name": "teleporte", "want": "a magic teleport"},
+ {"name": "escudo", "want": "an energy shield going up"},
+ {"name": "portal", "want": "a magic portal opening"},
+ {"name": "propulsor_loop", "want": "a seamless loop of a jet engine rumble, 3 seconds", "loop": true},
+ {"name": "esquiva", "want": "a quick swish"},
+ {"name": "voltar_tempo", "want": "a tape rewinding"},
+ {"name": "joia", "want": "a magic sparkle"},
+ {"name": "especial_pronto", "want": "a level up sound"},
+ {"name": "ui_clique", "want": "a soft ui tap"},
+ {"name": "ui_confirmar", "want": "a success sound"},
+ {"name": "ui_hover", "want": "a soft ui tick"},
+ {"name": "ui_erro", "want": "an error sound"}
+]}

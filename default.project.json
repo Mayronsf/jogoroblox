@@ -2,6 +2,11 @@
   "name": "jogoroblox",
   "tree": {
     "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Combate": {
+        "$path": "src/shared/Combate"
+      }
+    },
     "ServerScriptService": {
       "$path": "src/server"
     },

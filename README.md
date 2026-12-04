@@ -18,12 +18,29 @@ Jogo de Roblox assimétrico: um jogador sorteado vira o tirano cósmico e os out
   - `src/server/Personagens/Montador.luau`: monta um `Model` jogável em rig R15 (`Humanoid`, `HumanoidRootPart`, `Motor6D`, `RigAttachment`, peças de armadura quebrável e `WeldConstraint` para as peças neon) a partir das `MeshPart`s importadas do `.fbx`.
   - `src/server/Personagens/ArmaduraQuebravel.luau`: escuta `Humanoid.HealthChanged` e solta fisicamente com faíscas as camadas externas de armadura/traje em **75%**, **50%** e **25% de vida** (e reconstrói ao curar). Nos heróis de roupa/traje (e no `Furia`), as peças `Dano_*` começam invisíveis e vão revelando **rasgos no traje, arranhões e ferimentos** nesses mesmos estágios (geradas por `marcas_de_batalha` em `modelagem/personagens/_detalhes.py`).
 
+## Combate (etapa 1: base)
+
+Os números de todos os golpes ficam em `src/shared/Combate/Balanceamento.luau` (vida por função, recargas, dano, voo, regras de controle no vilão e de cura). Para balancear, mude só esse arquivo.
+
+| Tecla | Toque | Segurar (mais de 0,3 s) |
+|---|---|---|
+| Clique | Combo de 3 golpes | Golpe carregado |
+| Q / E / R / C / V / G | Golpe do personagem | Versão forte, quando o golpe tiver |
+| Shift | Esquiva (vilão: investida) | — |
+| Espaço 2× | Liga/desliga o voo (só quem voa) | Voando: Espaço sobe, Ctrl desce |
+
+- **Servidor (`src/server/Combate/`):** `Combate.server.luau` confere cargas, recarga, especial e joias antes de rodar o golpe. `Dano`, `Status`, `Alvos`, `Efeitos` e `Voo` são as regras comuns, e `Kits/<Id>.luau` tem os golpes de cada personagem. Já prontos: **Forja Solar**, **Cronomante** e **Titã Eterno** (4 joias iniciais).
+- **Cliente (`src/client/Combate/`):** `Controles` (teclas e botões no celular), `Voo` (propulsores) e `Hud` com os mostradores de `HudTemas` (círculo rúnico do Cronomante, visor do Forja e manopla do Titã).
+- **Campo de Treino (`src/server/Treino/`):** no lobby, o botão **CAMPO DE TREINO** abre a tela de seleção (`Selecao.client.luau`): elenco por grupo, números, modelo girando e **VER GOLPES** (Tab). Confirmando, o jogador vai para uma arena longe do lobby com linha de tiro (20/40/60/90 m), grupo de bonecos, alvo móvel, chefão de treino (regras de controle do vilão), aliado de treino (escudos), torres e anéis de voo. Lá dentro: trocar personagem, encher especial, curar, zerar recargas e voltar ao lobby. A tela de seleção mostra os modelos de verdade quando os `.fbx` estão em `ServerStorage.ModelosPersonagens`.
+- **Teste no Studio:** aparecem dois bonecos que medem o dano por segundo. Comandos no chat: `/heroi <Id>`, `/lado vilao|heroi`, `/especial`, `/curar`, `/contagem <seg>`, `/joias tudo` e `/boneco`.
+
 ## Estrutura
 
 ```
 place/                 o place do Roblox (.rbxl): mapa, modelos e iluminação
 modelagem/             gerador Blender (.py), definição dos 8 personagens e saída (.fbx + prévias)
 src/server/            scripts do servidor (ServerScriptService)
+src/shared/            módulos comuns (ReplicatedStorage), como o balanceamento do combate
 src/client/            scripts do cliente (StarterPlayerScripts)
 default.project.json   mapeamento do Rojo
 ```

@@ -1,0 +1,414 @@
+--!strict
+-- Todos os números do combate num lugar só. Mude aqui para balancear: os golpes leem
+-- tudo deste arquivo, então não precisa mexer no código de cada personagem.
+--
+-- Unidades: dano em pontos de vida, tempos em segundos, distâncias em studs.
+
+local Balanceamento = {}
+
+-- Regras gerais -----------------------------------------------------------------------
+
+-- Tempo apertando uma tecla para virar "segurar" em vez de "toque".
+Balanceamento.TEMPO_SEGURAR = 0.3
+
+-- Vida dos vilões: base + um tanto por herói na partida.
+Balanceamento.VILAO_VIDA_BASE = 1000
+Balanceamento.VILAO_VIDA_POR_HEROI = 900
+
+Balanceamento.VOO = {
+	propulsores = 100, -- tamanho da barra
+	gastoPorSegundo = 12.5, -- 100 / 12.5 = 8 s de voo seguidos
+	recargaPorSegundo = 20, -- enche em 5 s
+	esperaNoChao = 1, -- tempo no chão antes de começar a recarregar
+	perdaPorGolpe = 15, -- tomar golpe voando tira isso da barra
+	minimoParaReativar = 30, -- depois de esgotar, só volta a voar com 30
+	multDanoNoAr = 0.85, -- golpes à distância saem 15% mais fracos do ar
+	quedaPlanando = 16, -- velocidade de queda quando a barra zera
+}
+
+Balanceamento.ESPECIAL = {
+	danoCausadoParaEncher = 600,
+	danoRecebidoParaEncher = 200,
+	multQuemVoa = 0.85, -- quem voa enche 15% mais devagar
+}
+
+-- Prender, atordoar, suspender e paralisar no vilão.
+Balanceamento.CONTROLE_VILAO = {
+	multDuracao = 0.5,
+	imunidade = 6,
+}
+
+Balanceamento.CURA = {
+	maxPorVez = 0.25, -- fração da vida máxima
+	janela = 8, -- depois de curado, a próxima cura nessa janela...
+	multNaJanela = 0.5, -- ...vale metade
+}
+
+Balanceamento.ESQUIVA = {
+	recarga = 3,
+	velocidade = 70,
+	duracao = 0.22,
+}
+
+-- Bloqueio (F): corta o dano de frente enquanto a guarda aguenta.
+Balanceamento.BLOQUEIO = {
+	guarda = 100, -- quanto de dano (antes da redução) a guarda segura
+	reducao = 0.75, -- corta 75% do dano de frente
+	regenPorSegundo = 25, -- volta quando não está bloqueando
+	esperaRegen = 1, -- segundos sem bloquear antes de voltar
+	lentidao = 0.5, -- anda na metade da velocidade bloqueando
+	atordoadoAoQuebrar = 1.2,
+}
+
+-- Ataque pesado (M2): lento, lança para cima e quebra a guarda.
+Balanceamento.PESADO = {
+	recarga = 2.5,
+	preparo = 0.3, -- tempo até o golpe sair
+	multDano = 0.85, -- em cima do dano do clique carregado da função
+	lancar = 48, -- força para cima
+}
+
+-- Combo: cada acerto em até 2 s soma 1; cada ponto dá +3% de dano, até +30%.
+Balanceamento.COMBO = {
+	janela = 2,
+	bonusPorAcerto = 0.03,
+	bonusMax = 0.3,
+	zeraComGolpeDe = 30, -- levar um golpe desse tamanho zera o seu combo
+	multNoAr = 1.2, -- bater em quem foi lançado (no ar sem voar)
+	janelaSequencia = 1.5, -- tempo entre uma tecla e outra para valer como sequência
+}
+
+-- Combos de sequência de cada personagem (só para mostrar; a regra fica no kit).
+Balanceamento.SEQUENCIAS = {
+	ForjaSolar = {
+		{ nome = "QUEIMA-ROUPA", teclas = "Clique ×3 → Q", efeito = "repulsor colado: +60% e empurra longe" },
+		{ nome = "RASTREIO", teclas = "Q acerta → E", efeito = "todos os mísseis vão em quem levou o repulsor" },
+	},
+	Cronomante = {
+		{ nome = "PORTAL BLINDADO", teclas = "E → Q", efeito = "quem passa no portal ganha escudo por 8 s" },
+		{ nome = "SEGUNDA CHANCE", teclas = "apanhar → R", efeito = "voltou 15%+ de vida: ganha escudo de 40" },
+	},
+	Tita = {
+		{ nome = "ESMAGAR", teclas = "Shift → Q", efeito = "área maior, +30% de dano, atordoa" },
+		{ nome = "CAÇADA", teclas = "E → C", efeito = "marca todos num raio de 18" },
+	},
+} :: { [string]: { { nome: string, teclas: string, efeito: string } } }
+
+Balanceamento.COMBO_RESET = 1.0 -- parou de bater por 1 s, o combo volta ao primeiro golpe
+
+-- Funções -------------------------------------------------------------------------------
+
+export type Funcao = {
+	vida: number,
+	velocidade: number,
+	combo: { number },
+	intervalo: number, -- tempo mínimo entre golpes do combo
+	carregado: number, -- clique segurado
+}
+
+Balanceamento.FUNCOES = {
+	Dano = { vida = 400, velocidade = 16, combo = { 12, 12, 18 }, intervalo = 0.45, carregado = 36 },
+	Tanque = { vida = 650, velocidade = 14, combo = { 15, 15, 22 }, intervalo = 0.6, carregado = 44 },
+	Controle = { vida = 380, velocidade = 17, combo = { 9, 9, 14 }, intervalo = 0.45, carregado = 28 },
+	Suporte = { vida = 350, velocidade = 16, combo = { 8, 8, 12 }, intervalo = 0.45, carregado = 24 },
+	Vilao = { vida = 0, velocidade = 16, combo = { 22, 22, 32 }, intervalo = 0.5, carregado = 40 },
+} :: { [string]: Funcao }
+
+Balanceamento.MULT_VIDA_VOO = 0.9 -- quem voa tem 10% menos vida
+
+-- Personagens ---------------------------------------------------------------------------
+
+export type Personagem = {
+	funcao: string,
+	voa: boolean?,
+	velocidade: number?, -- substitui a velocidade da função
+	combo: { number }?, -- substitui o combo da função
+	carregado: number?,
+	tempoEspecial: number?, -- segundos para o R encher sozinho, sem bater
+	vooVelocidade: number?,
+	vooGasto: number?, -- multiplicador do gasto de propulsores
+	tema: string?, -- tema do painel (HudTemas)
+	cor: Color3?, -- cor principal no painel
+}
+
+local P: { [string]: Personagem } = {
+	-- Vilões
+	Soberano = { funcao = "Vilao", tema = "Soberano", cor = Color3.fromRGB(90, 220, 120) },
+	Tita = {
+		funcao = "Vilao",
+		velocidade = 15,
+		combo = { 30, 30, 45 },
+		carregado = 25,
+		tema = "Tita",
+		cor = Color3.fromRGB(170, 120, 235),
+	},
+
+	-- Dano
+	ForjaSolar = {
+		funcao = "Dano",
+		voa = true,
+		tempoEspecial = 60,
+		vooVelocidade = 70,
+		vooGasto = 1.25,
+		tema = "Forja",
+		cor = Color3.fromRGB(255, 150, 50),
+	},
+	Corsario = { funcao = "Dano", voa = true, tempoEspecial = 60 },
+	Arauto = { funcao = "Dano", voa = true, tempoEspecial = 70, vooVelocidade = 45, vooGasto = 0.8 },
+	RaioRubi = { funcao = "Dano", tempoEspecial = 65 },
+	Rapina = { funcao = "Dano", tempoEspecial = 60 },
+	Artilheiro = { funcao = "Dano", tempoEspecial = 70, tema = "Forja" },
+	Garra = { funcao = "Dano", tempoEspecial = 55 },
+	Baralho = { funcao = "Dano", tempoEspecial = 60 },
+	Sifao = { funcao = "Dano", voa = true, tempoEspecial = 60 },
+	TochaHumano = { funcao = "Dano", tempoEspecial = 70 },
+	Tocha = { funcao = "Dano", voa = true, tempoEspecial = 70, vooVelocidade = 70, vooGasto = 1.25 },
+
+	-- Tanque
+	Colosso = {
+		funcao = "Tanque",
+		voa = true,
+		tempoEspecial = 70,
+		vooVelocidade = 40,
+		vooGasto = 0.8,
+		tema = "Forja",
+	},
+	Furia = { funcao = "Tanque", tempoEspecial = 60 },
+	Estrela = { funcao = "Tanque", tempoEspecial = 60 },
+	Rocha = { funcao = "Tanque", tempoEspecial = 65 },
+	Automato = { funcao = "Tanque", voa = true, tempoEspecial = 60 },
+
+	-- Controle
+	Tecelao = { funcao = "Controle", velocidade = 19, tempoEspecial = 60 },
+	DamaDoCaos = { funcao = "Controle", voa = true, tempoEspecial = 65 },
+	Tempesta = { funcao = "Controle", voa = true, tempoEspecial = 70 },
+	Magnetico = { funcao = "Controle", voa = true, tempoEspecial = 65 },
+	Mentor = { funcao = "Controle", tempoEspecial = 70 },
+	Elastico = { funcao = "Controle", tempoEspecial = 60 },
+	Saltador = { funcao = "Controle", velocidade = 19, tempoEspecial = 55 },
+	Camaleao = { funcao = "Controle", tempoEspecial = 50 },
+
+	-- Suporte
+	Cronomante = {
+		funcao = "Suporte",
+		voa = true,
+		tempoEspecial = 90,
+		tema = "Cronomante",
+		cor = Color3.fromRGB(255, 160, 60),
+	},
+	Invisivel = { funcao = "Suporte", tempoEspecial = 60 },
+	Fenix = { funcao = "Suporte", voa = true, tempoEspecial = 120 },
+	AsaEstelar = { funcao = "Suporte", voa = true, tempoEspecial = 60, vooVelocidade = 65, vooGasto = 1.25 },
+}
+Balanceamento.PERSONAGENS = P
+
+-- Golpes --------------------------------------------------------------------------------
+-- Cada tecla tem "toque" e, se tiver o campo `segurar`, uma versão segurando.
+-- `cargas`: quantas vezes seguidas dá para usar; cada carga volta em `recarga` segundos.
+-- `especial = true`: precisa da barra do especial cheia (o R dos heróis).
+-- `joia`: só funciona se o Titã tiver essa joia.
+
+export type Golpe = {
+	nome: string,
+	segurar: string?, -- nome da versão segurando
+	recarga: number,
+	cargas: number?,
+	especial: boolean?,
+	joia: string?,
+	segurarMax: number?, -- tempo máximo segurando
+	[string]: any, -- números próprios do golpe (dano, alcance, duração...)
+}
+
+export type Kit = { [string]: Golpe }
+
+Balanceamento.KITS = {
+	ForjaSolar = {
+		Q = {
+			nome = "Repulsor",
+			segurar = "Raio",
+			recarga = 6,
+			cargas = 3,
+			dano = 30,
+			velocidade = 160,
+			alcance = 160,
+			danoRaio = 8, -- por pulso
+			intervaloRaio = 0.2,
+			segurarMax = 2.5,
+			alcanceRaio = 90,
+		},
+		E = {
+			nome = "Mísseis",
+			segurar = "Travar mira",
+			recarga = 10,
+			misseis = 3,
+			dano = 20,
+			velocidade = 75,
+			alcance = 140,
+			travarIntervalo = 0.4,
+			segurarMax = 1.5,
+		},
+		R = {
+			nome = "Unifeixe",
+			recarga = 0,
+			especial = true,
+			danoTotal = 180,
+			pulsos = 6,
+			duracao = 1.2,
+			alcance = 130,
+			largura = 3,
+		},
+	},
+
+	Cronomante = {
+		Q = {
+			nome = "Escudo rúnico",
+			segurar = "Escudo no aliado",
+			recarga = 12,
+			escudo = 120,
+			duracao = 6,
+			alcanceAliado = 60,
+			segurarMax = 1.5,
+		},
+		E = {
+			nome = "Portal",
+			segurar = "Portal do time",
+			recarga = 15,
+			alcance = 60,
+			duracao = 5,
+			duracaoTime = 12,
+			segurarMax = 1.0,
+		},
+		R = {
+			nome = "Voltar no Tempo",
+			recarga = 0,
+			especial = true,
+			segundos = 4,
+		},
+	},
+
+	Tita = {
+		Shift = {
+			nome = "Investida",
+			recarga = 5,
+			dano = 30,
+			velocidade = 65,
+			duracao = 0.35,
+		},
+		Q = {
+			nome = "Joia da Força",
+			segurar = "Onda de força",
+			joia = "Forca",
+			recarga = 7,
+			dano = 70,
+			raio = 9,
+			danoOnda = 50,
+			alcanceOnda = 60,
+			segurarMax = 1.2,
+		},
+		E = {
+			nome = "Joia do Vazio",
+			segurar = "Puxar herói",
+			joia = "Vazio",
+			recarga = 9,
+			distancia = 25,
+			alcancePuxar = 60,
+			segurarMax = 1.0,
+		},
+		R = {
+			nome = "Joia da Ilusão",
+			segurar = "Cópias falsas",
+			joia = "Ilusao",
+			recarga = 14,
+			raio = 14,
+			lentidao = 0.4,
+			duracao = 4,
+			alcance = 70,
+			copias = 2,
+			duracaoCopias = 8,
+			segurarMax = 1.0,
+		},
+		C = {
+			nome = "Joia do Espírito",
+			segurar = "Sugar vida",
+			joia = "Espirito",
+			recarga = 16,
+			multDano = 1.5,
+			duracao = 5,
+			alcance = 80,
+			sugarPorSegundo = 15,
+			raioSugar = 15,
+			segurarMax = 3,
+		},
+		V = {
+			nome = "Joia da Era",
+			segurar = "Voltar a vida",
+			joia = "Era",
+			recarga = 25,
+		},
+		G = {
+			nome = "Joia do Pensamento",
+			segurar = "Revelar heróis",
+			joia = "Pensamento",
+			recarga = 20,
+		},
+	},
+} :: { [string]: Kit }
+
+-- Joias do Titã, na ordem do painel. As 4 primeiras ele já começa com.
+Balanceamento.JOIAS = {
+	{ id = "Forca", nome = "Força", tecla = "Q", cor = Color3.fromRGB(150, 70, 255) },
+	{ id = "Vazio", nome = "Vazio", tecla = "E", cor = Color3.fromRGB(70, 150, 255) },
+	{ id = "Ilusao", nome = "Ilusão", tecla = "R", cor = Color3.fromRGB(235, 50, 60) },
+	{ id = "Espirito", nome = "Espírito", tecla = "C", cor = Color3.fromRGB(255, 150, 40) },
+	{ id = "Era", nome = "Era", tecla = "V", cor = Color3.fromRGB(60, 220, 110), portador = "Cronomante" },
+	{ id = "Pensamento", nome = "Pensamento", tecla = "G", cor = Color3.fromRGB(255, 220, 60), portador = "Automato" },
+}
+Balanceamento.JOIAS_INICIAIS = "Forca,Vazio,Ilusao,Espirito"
+
+-- Ordem das teclas no painel.
+Balanceamento.TECLAS = { "Q", "E", "R", "C", "V", "G", "X", "F" }
+
+-- Consultas -----------------------------------------------------------------------------
+
+function Balanceamento.personagem(id: string?): Personagem
+	return (id and P[id]) or { funcao = "Dano" }
+end
+
+function Balanceamento.funcao(id: string?): Funcao
+	local p = Balanceamento.personagem(id)
+	return Balanceamento.FUNCOES[p.funcao] or Balanceamento.FUNCOES.Dano
+end
+
+function Balanceamento.ehVilao(id: string?): boolean
+	return Balanceamento.personagem(id).funcao == "Vilao"
+end
+
+function Balanceamento.vida(id: string?, herois: number): number
+	local p = Balanceamento.personagem(id)
+	if p.funcao == "Vilao" then
+		return Balanceamento.VILAO_VIDA_BASE + Balanceamento.VILAO_VIDA_POR_HEROI * math.max(herois, 1)
+	end
+	local vida = Balanceamento.funcao(id).vida
+	if p.voa then
+		vida = math.floor(vida * Balanceamento.MULT_VIDA_VOO)
+	end
+	return vida
+end
+
+function Balanceamento.velocidade(id: string?): number
+	return Balanceamento.personagem(id).velocidade or Balanceamento.funcao(id).velocidade
+end
+
+function Balanceamento.combo(id: string?): { number }
+	return Balanceamento.personagem(id).combo or Balanceamento.funcao(id).combo
+end
+
+function Balanceamento.carregado(id: string?): number
+	return Balanceamento.personagem(id).carregado or Balanceamento.funcao(id).carregado
+end
+
+function Balanceamento.kit(id: string?): Kit
+	return (id and Balanceamento.KITS[id]) or {}
+end
+
+return Balanceamento
