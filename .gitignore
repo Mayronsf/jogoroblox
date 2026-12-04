@@ -1,0 +1,10 @@
+# Arquivos temporários do Roblox Studio
+*.rbxl.lock
+*.rbxlx.lock
+
+# Saída de build do Rojo
+build/
+
+# Sistema
+.DS_Store
+Thumbs.db
