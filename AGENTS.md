@@ -33,6 +33,7 @@ Leia isto antes de mexer no projeto. Vale para a IA do Mayron e para a do Ryan.
 Dicas de uso:
 - `execute_luau` roda numa VM separada: um `require` feito por ele é outra cópia do módulo. Para medir o jogo, use eventos de instância (`HealthChanged`) e atributos.
 - Para testar combate, use os bonecos do Campo de Treino ("Robô Chefão"). Eles regeneram vida e são ancorados, então some só as quedas de vida.
+- Antes de testar, marque o jogador com `SetAttribute("Modo", "Treino")`. Sem isso, a rodada começa no meio do teste e leva o jogador pro Lobby (ou o transforma no Tirano).
 
 ## 4. Quem cuida do quê
 

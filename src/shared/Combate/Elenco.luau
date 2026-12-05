@@ -89,7 +89,7 @@ Elenco.PLANEJADO = {
 	Camaleao = { Q = "Disfarce / Disfarce de inimigo", E = "Copiar Q", R = "Golpe surpresa" },
 	Elastico = { Q = "Soco esticado / Martelo", E = "Agarrar / Rede elástica", R = "Bola elástica" },
 	Invisivel = { Q = "Invisível / Aliado invisível", E = "Cúpula / Cúpula grande", R = "Explosão de força" },
-	TochaHumano = { Q = "Bola de fogo", T = "Acender (vira Chama Viva)", R = "Supernova (na forma de chama)" },
+	TochaHumano = { Q = "Bola de fogo / Três bolas", E = "Muro de fogo", C = "Acender (vira Chama Viva)", R = "Supernova" },
 	Rocha = { Q = "Soco de pedra / Carregado", E = "Agarrar e arremessar / Longe", R = "Terremoto" },
 } :: { [string]: { [string]: string } }
 
