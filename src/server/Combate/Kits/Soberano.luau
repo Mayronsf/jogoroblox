@@ -307,23 +307,43 @@ Dano.aoAplicar:Connect(function(atacante: Model?, alvo: Model, _tirado: number)
 	if not atacante then
 		return
 	end
-	local dono = if ehSoberano(atacante) then atacante else Servos.donoDe(atacante)
-	if not dono or not ehSoberano(dono) then
-		return
-	end
 	local h = Alvos.humanoid(alvo)
 	local heroi = alvo:GetAttribute("PersonagemId")
 	if not h or h.Health > 0 or typeof(heroi) ~= "string" or Alvos.lado(alvo) ~= "Heroi" then
 		return
 	end
-	corpos[alvo] = { heroi = heroi, ate = os.clock() + S.janelaRoubo, dono = dono }
+	if corpos[alvo] then
+		return
+	end
+	-- vale o golpe final do Soberano, dos servos dele ou de qualquer aliado do vilão
+	-- (tropas da IA da Partida): o corpo fica para o Soberano em jogo absorver
+	local dono = if ehSoberano(atacante) then atacante else Servos.donoDe(atacante)
+	if not dono or not ehSoberano(dono) then
+		dono = nil
+		if Alvos.lado(atacante) == "Vilao" then
+			for _, m in ipairs(Alvos.todos()) do
+				if ehSoberano(m) then
+					dono = m
+					break
+				end
+			end
+		end
+	end
+	if not dono then
+		return
+	end
+	local janela = if heroi == "Cronomante" then S.janelaRoubo * 2 else S.janelaRoubo
+	corpos[alvo] = { heroi = heroi, ate = os.clock() + janela, dono = dono }
 	local r = Alvos.raiz(alvo)
 	if r then
 		Efeitos.circulo(r.Position - Vector3.new(0, 2.5, 0), S.alcanceRoubo * 0.5, VERDE, S.janelaRoubo, 0.5)
 	end
 	local jogador = Players:GetPlayerFromCharacter(dono)
 	if jogador then
-		Remotos.Aviso:FireClient(jogador, "Segure F em cima do herói para roubar o poder!")
+		local texto = if heroi == "Cronomante"
+			then "O CRONOMANTE CAIU! Vá até o corpo e segure F para virar Feiticeiro Supremo!"
+			else "Segure F em cima do herói para roubar o poder!"
+		Remotos.Aviso:FireClient(jogador, texto)
 	end
 end)
 

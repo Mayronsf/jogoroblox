@@ -182,8 +182,11 @@ local function comecar(c: Model)
 		conexao = conexao,
 	}
 	estados[c] = st
+	-- a batalha da Partida ganha tempo para o Ritual caber
+	local extra = ReplicatedStorage:GetAttribute("TempoExtraBatalha")
+	ReplicatedStorage:SetAttribute("TempoExtraBatalha", (if typeof(extra) == "number" then extra else 0) + R.tempoExtra)
 	Sons.tocar("portal", r)
-	avisar("RITUAL ARCANO! O Soberano vai ativar 3 altares verdes. Interrompam!")
+	avisar("RITUAL ARCANO! O Soberano vai ativar 3 altares verdes. Interrompam! (+" .. R.tempoExtra .. " s de batalha)")
 	avisar("Fique " .. R.tempoAltar .. " s em cada altar. Levar " .. R.danoInterrompe .. " de dano zera o altar.", Players:GetPlayerFromCharacter(c))
 end
 

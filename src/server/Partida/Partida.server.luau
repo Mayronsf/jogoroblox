@@ -702,6 +702,7 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 	local inicioBatalha = os.clock()
 	local DURACAO_BATALHA = 150
 	ReplicatedStorage:SetAttribute("CoroacaoConcluida", nil) -- Combate/Ritual.luau liga quando o Soberano é coroado
+	ReplicatedStorage:SetAttribute("TempoExtraBatalha", nil) -- Combate/Ritual.luau soma tempo quando o Ritual começa
 	local ultimoTickIA = 0
 
 	-- Conecta rastreamento de dano no Tirano
@@ -737,7 +738,9 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 
 	while fase == "Batalha" do
 		local decorrido = os.clock() - inicioBatalha
-		local restante = math.max(0, math.floor(DURACAO_BATALHA - decorrido))
+		local extra = ReplicatedStorage:GetAttribute("TempoExtraBatalha")
+		local duracao = DURACAO_BATALHA + (if typeof(extra) == "number" then extra else 0)
+		local restante = math.max(0, math.floor(duracao - decorrido))
 
 		-- Verifica vitória/derrota
 		if not humTirano or humTirano.Health <= 0 or not tiranoModelo or not tiranoModelo.Parent then

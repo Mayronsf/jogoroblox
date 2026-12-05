@@ -1447,6 +1447,7 @@ Balanceamento.RITUAL = {
 	raioTrono = 5,
 	tempoCoroacao = 10,
 	raioContestar = 15, -- herói a isso do trono pausa a contagem
+	tempoExtra = 60, -- segundos a mais na batalha da Partida quando o Ritual começa
 }
 
 -- Joias que caem no chão quando o portador morre (o Titã precisa ir pegar).
