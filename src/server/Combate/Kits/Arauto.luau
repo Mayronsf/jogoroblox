@@ -125,13 +125,13 @@ local function salto(ctx: Tipos.Ctx, forca: number)
 		task.wait(0.35)
 	end
 	-- espera tocar o chão (no máximo 3 s)
+	if not voando then
+		-- acelera a queda
+		task.wait(0.35)
+		Efeitos.impulso(ctx.personagem, ctx.frente() * 10 + Vector3.new(0, -70, 0), 0.12)
+	end
 	local inicio = os.clock()
 	while not voando and noAr(ctx) and os.clock() - inicio < 3 and Alvos.vivo(ctx.personagem) do
-		-- acelera a queda
-		local v = ctx.raiz.AssemblyLinearVelocity
-		if v.Y < 0 then
-			ctx.raiz.AssemblyLinearVelocity = Vector3.new(v.X, math.min(v.Y, -60), v.Z)
-		end
 		task.wait(0.05)
 	end
 	if not Alvos.vivo(ctx.personagem) then

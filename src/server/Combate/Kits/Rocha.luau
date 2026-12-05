@@ -32,7 +32,7 @@ local function soco(ctx: Tipos.Ctx, dano: number, lancar: number?)
 		for _, a in ipairs(Alvos.naCaixa(cf, Vector3.new(8, 12, 9) * s, ctx.personagem)) do
 			local mult = if noAr(a) then 1.5 else 1
 			Dano.aplicar(ctx.personagem, a, dano * mult)
-			Efeitos.impulso(a, frente * 20 + Vector3.new(0, -90, 0), 0.2)
+			Efeitos.impulso(a, frente * 20 + Vector3.new(0, -60, 0), 0.1)
 			Status.aplicar(a, "atordoado", 0.6)
 		end
 		Efeitos.explosao(ctx.raiz.Position + frente * 5 * s, 5 * s, TERRA, 0.35)
