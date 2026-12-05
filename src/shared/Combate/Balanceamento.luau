@@ -184,6 +184,10 @@ Balanceamento.SEQUENCIAS = {
 		{ nome = "ATAQUE FANTASMA", teclas = "Q → E", efeito = "a cúpula nasce empurrando com dano" },
 		{ nome = "BOLHA", teclas = "E → Q", efeito = "todos dentro da cúpula ficam invisíveis" },
 	},
+	Furia = {
+		{ nome = "TERREMOTO", teclas = "E → Q", efeito = "caiu do salto e bateu no chão: onda 50% maior" },
+		{ nome = "ESMAGA", teclas = "Shift → Q", efeito = "a pancada atordoa por 1 s" },
+	},
 	TochaHumano = {
 		{ nome = "PAVIO", teclas = "Q → C", efeito = "acende explodindo em volta" },
 	},
@@ -1385,6 +1389,42 @@ Balanceamento.KITS = {
 			raio = 25,
 			dano = 120,
 			carga = 1,
+		},
+	},
+
+	Furia = {
+		Q = {
+			nome = "Pancada",
+			segurar = "Onda de choque",
+			recarga = 5,
+			dano = 30,
+			empurrao = 60,
+			danoOnda = 35,
+			raioOnda = 12,
+			lento = 0.5,
+			segurarMax = 1.0,
+		},
+		E = {
+			nome = "Salto",
+			segurar = "Salto altíssimo",
+			recarga = 7,
+			dano = 28,
+			raio = 8,
+			danoAlto = 40,
+			raioAlto = 12,
+			atordoa = 0.6,
+			segurarMax = 1.0,
+		},
+		R = {
+			nome = "Fúria",
+			recarga = 0,
+			especial = true,
+			duracao = 8,
+			reducao = 0.5,
+			velocidade = 1.3,
+			raio = 10,
+			dano = 15,
+			intervalo = 1,
 		},
 	},
 

@@ -36,6 +36,8 @@ Tudo o que já foi feito, em ordem. Commits entre parênteses.
 - Joias do Titã: Era (Cronomante) e Pensamento (Autômato) caem no chão quando o portador morre; o Titã encosta para pegar e libera o V e o G. Corrigida a Partida, que trocava as joias por ids errados e desligava os golpes do Titã (`3c78097`).
 - Ritual Arcano (3 altares, 8 s cada, 80 de dano zera) e Coroação (10 s no trono, herói perto pausa) com vitória do Tirano na Partida (`b544ed1`).
 - Roubo do Cronomante vale também com golpe final das tropas do vilão; janela de 10 s; a batalha ganha +60 s quando o Ritual começa (`c0b8673`). **Testado numa partida inteira: o Soberano venceu pela Coroação.**
+- `LOG.md` e `TAREFAS-MAYRON.md` (`1004c95`).
+- Kit do Fúria Esmeralda (Tanque): Pancada / Onda de choque, Salto / Salto altíssimo e Fúria; combos TERREMOTO e ESMAGA. Com ele, os 28 heróis têm kit.
 
 ### Outros
 - Mayron virou colaborador do jogo publicado (Team Create).
@@ -45,7 +47,6 @@ Tudo o que já foi feito, em ordem. Commits entre parênteses.
 
 | Parte | Quem | Onde |
 |---|---|---|
-| Kit do **Fúria Esmeralda** (único herói sem kit) | Ryan | `Kits/Furia.luau` + `Balanceamento.KITS.Furia` |
 | Mapa do Lobby no jogo do Team Create | Mayron | `TAREFAS-MAYRON.md`, item 1 |
 | IA do Soberano fazer Ritual e Coroação | Mayron | `TAREFAS-MAYRON.md`, item 2 |
 | Trocar "Wakanda" e "Latvéria" por nomes originais | Mayron | `TAREFAS-MAYRON.md`, item 3 |
