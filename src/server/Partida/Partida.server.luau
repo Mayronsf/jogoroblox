@@ -701,6 +701,7 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 	local vencedor = "Herois"
 	local inicioBatalha = os.clock()
 	local DURACAO_BATALHA = 150
+	ReplicatedStorage:SetAttribute("CoroacaoConcluida", nil) -- Combate/Ritual.luau liga quando o Soberano é coroado
 	local ultimoTickIA = 0
 
 	-- Conecta rastreamento de dano no Tirano
@@ -745,6 +746,10 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 		end
 		if restante <= 0 then
 			vencedor = "Herois"
+			break
+		end
+		if ReplicatedStorage:GetAttribute("CoroacaoConcluida") == true then
+			vencedor = "Tirano"
 			break
 		end
 

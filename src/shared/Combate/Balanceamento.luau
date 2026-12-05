@@ -1438,6 +1438,17 @@ Balanceamento.JOIAS = {
 }
 Balanceamento.JOIAS_INICIAIS = "Forca,Vazio,Ilusao,Espirito"
 
+-- Vitória do Soberano: Ritual Arcano (3 altares) e Coroação (trono).
+Balanceamento.RITUAL = {
+	distanciaAltares = 40, -- studs do ponto onde ele roubou o Cronomante
+	raioAltar = 6, -- precisa estar a isso do altar
+	tempoAltar = 8, -- segundos em cada altar
+	danoInterrompe = 80, -- levou isso no altar: o altar volta a zero
+	raioTrono = 5,
+	tempoCoroacao = 10,
+	raioContestar = 15, -- herói a isso do trono pausa a contagem
+}
+
 -- Joias que caem no chão quando o portador morre (o Titã precisa ir pegar).
 Balanceamento.JOIAS_COLETA = {
 	raioPegar = 6, -- studs: o Titã encosta e pega

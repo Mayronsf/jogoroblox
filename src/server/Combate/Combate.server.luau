@@ -579,3 +579,5 @@ end)
 
 -- joias que caem quando o portador morre (o Titã vai pegar)
 require(script.Parent.Joias).iniciar()
+-- Ritual Arcano e Coroação do Soberano (vitória do vilão)
+require(script.Parent.Ritual).iniciar()
