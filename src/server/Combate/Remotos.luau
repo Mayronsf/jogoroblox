@@ -33,6 +33,7 @@ local Remotos = {
 	NumeroDano = eventoRapido("NumeroDano"), -- (posicao, valor, cor)
 	Aviso = evento("Aviso"), -- (texto)
 	ComboNome = evento("ComboNome"), -- (nome) combo de sequência que saiu
+	Animar = evento("Animar"), -- (personagem, tecla, fase) para todos animarem o golpe
 }
 
 pasta.Parent = ReplicatedStorage

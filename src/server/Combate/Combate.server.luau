@@ -414,6 +414,7 @@ local function aoPedirGolpe(jogador: Player, tecla: any, fase: any, mira: any)
 		local s = est.segurando[tecla]
 		if s then
 			terminarSegurar(jogador, est, tecla, s.token)
+			Remotos.Animar:FireAllClients(est.personagem, tecla, "fim")
 		end
 		return
 	end
@@ -437,6 +438,7 @@ local function aoPedirGolpe(jogador: Player, tecla: any, fase: any, mira: any)
 		return
 	end
 	gastar(jogador, est, tecla)
+	Remotos.Animar:FireAllClients(est.personagem, tecla, fase)
 	-- guarda a sequência de teclas para os combos
 	local dados = est.compartilhado.dados
 	dados.anteriorTecla, dados.anteriorEm = dados.ultimaTecla, dados.ultimaEm
@@ -470,6 +472,10 @@ local function aoPedirGolpe(jogador: Player, tecla: any, fase: any, mira: any)
 	end
 	local max = (def and def.segurarMax) or 2
 	task.delay(max, function()
+		local s = est.segurando[tecla]
+		if s and s.token == token then
+			Remotos.Animar:FireAllClients(est.personagem, tecla, "fim")
+		end
 		terminarSegurar(jogador, est, tecla, token)
 	end)
 end
