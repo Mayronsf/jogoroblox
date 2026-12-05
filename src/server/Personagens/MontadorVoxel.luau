@@ -470,12 +470,44 @@ local function detalheSoldado(modelo: Model, pai: BasePart, nome: string, tam: V
 	return p
 end
 
-function MontadorVoxel.montar(id: string): Model
+local SKINS_OVERRIDE: { [string]: { [string]: Estilo } } = {
+	Soberano = {
+		skin_monarca_ferro = {
+			cabeca = BRANCO, torso = BRANCO, cinto = OURO, bracos = OURO, maos = BRANCO,
+			pernas = BRANCO, botas = OURO, olhos = Color3.fromRGB(77, 255, 124),
+			capa = BRANCO, capuz = BRANCO, ombros = OURO, material = Enum.Material.Metal,
+		},
+		skin_espectro_fenda = {
+			cabeca = PRETO, torso = Color3.fromRGB(48, 22, 78), cinto = Color3.fromRGB(168, 72, 255),
+			bracos = PRETO, maos = Color3.fromRGB(168, 72, 255), pernas = PRETO, botas = Color3.fromRGB(48, 22, 78),
+			olhos = Color3.fromRGB(190, 92, 255), capa = Color3.fromRGB(36, 14, 58), capuz = Color3.fromRGB(36, 14, 58),
+			ombros = Color3.fromRGB(168, 72, 255), material = Enum.Material.Metal,
+		},
+	},
+	Tita = {
+		skin_tita_guerra = {
+			cabeca = Color3.fromRGB(118, 76, 156), torso = Color3.fromRGB(72, 64, 56), cinto = Color3.fromRGB(196, 48, 48),
+			bracos = Color3.fromRGB(72, 64, 56), maos = Color3.fromRGB(196, 48, 48), pernas = PRETO, botas = OURO,
+			olhos = Color3.fromRGB(255, 82, 82), elmo = Color3.fromRGB(218, 178, 74), ombros = Color3.fromRGB(196, 48, 48),
+			manopla = Color3.fromRGB(240, 198, 74), material = Enum.Material.Metal,
+		},
+	},
+	ForjaSolar = {
+		skin_forja_real = {
+			cabeca = PRATA, torso = PRATA, cinto = AZUL_CLARO, bracos = OURO, maos = PRATA,
+			pernas = PRATA, botas = OURO, olhos = Color3.fromRGB(110, 240, 255),
+			peito = Color3.fromRGB(110, 240, 255), ombros = OURO, material = Enum.Material.Metal,
+		},
+	},
+}
+
+function MontadorVoxel.montar(id: string, skinId: string?): Model
 	local spec = Dados[id]
 	if not spec then
 		error("MontadorVoxel: personagem desconhecido '" .. tostring(id) .. "'")
 	end
-	local est: Estilo = ESTILOS[id] or {
+	local skinOverride = if skinId and SKINS_OVERRIDE[id] then SKINS_OVERRIDE[id][skinId] else nil
+	local est: Estilo = skinOverride or ESTILOS[id] or {
 		cabeca = PELE, torso = AZUL, cinto = PRETO, bracos = AZUL, maos = PELE, pernas = PRETO, botas = PRETO,
 	}
 	local matBase = est.material or Enum.Material.SmoothPlastic
@@ -669,7 +701,8 @@ function MontadorVoxel.aplicarNoJogador(jogador: Player, id: string, destinoChao
 		alvoPivot = pivotAntigo * CFrame.new(0, spec.raiz.Y - alturaAntiga, 0)
 	end
 
-	local modelo = MontadorVoxel.montar(id)
+	local skinEquip = jogador:GetAttribute("Skin_" .. id) :: string?
+	local modelo = MontadorVoxel.montar(id, skinEquip)
 	modelo.Name = jogador.Name
 	if alvoPivot then
 		modelo:PivotTo(alvoPivot)

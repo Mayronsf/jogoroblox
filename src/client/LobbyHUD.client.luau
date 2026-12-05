@@ -569,6 +569,91 @@ armFootLbl.Parent = armFoot
 Tema.adicionarHover(btnArmario, Tema.Cores.FundoProfundo, Color3.fromRGB(22, 34, 28))
 btnArmario.Activated:Connect(function() abrirModal("Armario") end)
 
+-- Botão discreto [B] EMOTES ao lado do Armário + faixa rápida de Emotes 3D!
+local btnEmotes = Instance.new("TextButton")
+btnEmotes.Name = "BotaoEmotes"
+btnEmotes.Size = UDim2.fromOffset(92, 46)
+btnEmotes.Position = UDim2.fromOffset(112, 70)
+btnEmotes.BackgroundColor3 = Tema.Cores.FundoProfundo
+btnEmotes.BorderSizePixel = 0
+btnEmotes.AutoButtonColor = false
+btnEmotes.Text = "EMOTES"
+btnEmotes.Font = Tema.Fontes.Display
+btnEmotes.TextSize = 18
+btnEmotes.TextColor3 = Tema.Cores.OuroClaro
+btnEmotes.ZIndex = 10
+btnEmotes.Parent = bottomLeft
+local emSt = Instance.new("UIStroke")
+emSt.Color = Tema.Cores.OuroMedio
+emSt.Thickness = 1.5
+emSt.Parent = btnEmotes
+Tema.criarBadgeTecla(btnEmotes, "B", UDim2.fromOffset(-7, -7), 22)
+Tema.adicionarHover(btnEmotes, Tema.Cores.FundoProfundo, Color3.fromRGB(22, 34, 28))
+
+local barraEmotes = Instance.new("Frame")
+barraEmotes.Name = "BarraEmotesRapida"
+barraEmotes.AnchorPoint = Vector2.new(0.5, 1)
+barraEmotes.Position = UDim2.new(0.5, 0, 1, -22)
+barraEmotes.Size = UDim2.fromOffset(580, 74)
+barraEmotes.BackgroundColor3 = Tema.Cores.FundoProfundo
+barraEmotes.BorderSizePixel = 0
+barraEmotes.Visible = false
+barraEmotes.ZIndex = 16
+barraEmotes.Parent = gui
+local beSt = Instance.new("UIStroke")
+beSt.Color = Tema.Cores.OuroMedio
+beSt.Thickness = 2
+beSt.Parent = barraEmotes
+
+local beTit = Instance.new("TextLabel")
+beTit.AnchorPoint = Vector2.new(0.5, 0.5)
+beTit.Position = UDim2.new(0.5, 0, 0, 0)
+beTit.Size = UDim2.fromOffset(160, 20)
+beTit.BackgroundColor3 = Tema.Cores.EsmeraldaFundo
+beTit.Text = "EMOTES DO SALÃO [B]"
+beTit.Font = Tema.Fontes.Titulo
+beTit.TextSize = 10
+beTit.TextColor3 = Tema.Cores.TextoPrincipal
+beTit.ZIndex = 17
+beTit.Parent = barraEmotes
+local beTitSt = Instance.new("UIStroke")
+beTitSt.Color = Tema.Cores.OuroClaro
+beTitSt.Thickness = 1
+beTitSt.Parent = beTit
+
+for idx, em in ipairs(Dados.Emotes) do
+	local eb = Instance.new("TextButton")
+	eb.Size = UDim2.fromOffset(132, 44)
+	eb.Position = UDim2.fromOffset(14 + (idx - 1) * 140, 20)
+	eb.BackgroundColor3 = Tema.Cores.FundoCard
+	eb.BorderSizePixel = 0
+	eb.TextWrapped = true
+	eb.Text = em.Nome
+	eb.Font = Tema.Fontes.Display
+	eb.TextSize = 14
+	eb.TextColor3 = Tema.Cores.TextoPrincipal
+	eb.ZIndex = 17
+	eb.Parent = barraEmotes
+	local ebs = Instance.new("UIStroke")
+	ebs.Color = Tema.Cores.OuroLinha
+	ebs.Thickness = 1.2
+	ebs.Parent = eb
+	Tema.adicionarHover(eb, Tema.Cores.FundoCard, Color3.fromRGB(22, 44, 32))
+	eb.Activated:Connect(function()
+		local est = ReplicatedStorage:FindFirstChild("LobbyEstado")
+		local evEm = est and est:FindFirstChild("UsarEmote")
+		if evEm and evEm:IsA("RemoteEvent") then
+			evEm:FireServer(em.Id)
+		end
+		barraEmotes.Visible = false
+	end)
+end
+
+local function alternarBarraEmotes()
+	barraEmotes.Visible = not barraEmotes.Visible
+end
+btnEmotes.Activated:Connect(alternarBarraEmotes)
+
 local ticketHost = Instance.new("Frame")
 ticketHost.Name = "IngressoLoja"
 ticketHost.Size = UDim2.fromOffset(298, 76)
@@ -790,8 +875,11 @@ UserInputService.InputBegan:Connect(function(input, gp)
 		abrirModal("Loja")
 	elseif input.KeyCode == Enum.KeyCode.P then
 		abrirModal("Jogadores")
-	elseif input.KeyCode == Enum.KeyCode.Escape and modalAtivo then
-		fecharTodos()
+	elseif input.KeyCode == Enum.KeyCode.B then
+		alternarBarraEmotes()
+	elseif input.KeyCode == Enum.KeyCode.Escape then
+		if modalAtivo then fecharTodos() end
+		barraEmotes.Visible = false
 	end
 end)
 

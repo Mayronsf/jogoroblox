@@ -512,6 +512,11 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 					if liberada then
 						equipadaPorChar[charAtual.Id] = sk.Id
 						stageSub.Text = "Visual equipado • " .. sk.Nome
+						local est = ReplicatedStorage:FindFirstChild("LobbyEstado")
+						local evEq = est and est:FindFirstChild("EquiparCosmetico")
+						if evEq and evEq:IsA("RemoteEvent") then
+							evEq:FireServer("skin", charAtual.Id, sk.Id)
+						end
 						renderFaixaInferior()
 					else
 						abrirLoja()
@@ -575,7 +580,20 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 
 				btn.Activated:Connect(function()
 					if liberado then
-						if abaDireita == "Emotes" then emoteEquipado = item.Id else poseEquipada = item.Id end
+						local est = ReplicatedStorage:FindFirstChild("LobbyEstado")
+						if abaDireita == "Emotes" then
+							emoteEquipado = item.Id
+							local evEm = est and est:FindFirstChild("UsarEmote")
+							if evEm and evEm:IsA("RemoteEvent") then
+								evEm:FireServer(item.Id)
+							end
+						else
+							poseEquipada = item.Id
+							local evEq = est and est:FindFirstChild("EquiparCosmetico")
+							if evEq and evEq:IsA("RemoteEvent") then
+								evEq:FireServer("pose", "", item.Id)
+							end
+						end
 						player:SetAttribute("Equipado_" .. abaDireita, item.Id)
 						renderFaixaInferior()
 					else
