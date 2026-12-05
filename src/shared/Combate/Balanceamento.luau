@@ -94,6 +94,15 @@ Balanceamento.SEQUENCIAS = {
 	},
 } :: { [string]: { { nome: string, teclas: string, efeito: string } } }
 
+-- Soberano: armadura quebra em fases (fração da vida).
+Balanceamento.SOBERANO = {
+	fases = { 0.75, 0.5, 0.25 }, -- fase 2: 5 servos · fase 3: levita · fase 4: arcano puro
+	multRecargaFase4 = 0.75, -- recargas 25% mais rápidas
+	janelaRoubo = 5, -- segundos para absorver o herói derrotado
+	alcanceRoubo = 10,
+	tempoRoubo = 1.0, -- fica parado absorvendo
+}
+
 Balanceamento.COMBO_RESET = 1.0 -- parou de bater por 1 s, o combo volta ao primeiro golpe
 
 -- Funções -------------------------------------------------------------------------------
@@ -283,6 +292,72 @@ Balanceamento.KITS = {
 			recarga = 0,
 			especial = true,
 			segundos = 4,
+		},
+	},
+
+	Soberano = {
+		Q = {
+			nome = "Raio Arcano",
+			segurar = "Feixe contínuo",
+			recarga = 4,
+			cargas = 3,
+			dano = 24,
+			velocidade = 160,
+			alcance = 180,
+			danoRaio = 7, -- por pulso
+			intervaloRaio = 0.2,
+			alcanceRaio = 110,
+			segurarMax = 3,
+		},
+		E = {
+			nome = "Escudo de Ferro",
+			segurar = "Reflexão",
+			recarga = 12,
+			reducao = 0.6,
+			duracao = 3,
+			reflexao = 0.5,
+			segurarMax = 2.5,
+		},
+		R = {
+			nome = "Servos de Ferro",
+			segurar = "Servo-bomba",
+			recarga = 22,
+			servos = 3,
+			servosFase2 = 5,
+			vidaServo = 80,
+			danoServo = 8,
+			duracaoServo = 20,
+			danoBomba = 70,
+			raioBomba = 9,
+			segurarMax = 1.0,
+		},
+		C = {
+			nome = "Passo Arcano",
+			segurar = "Prisão rúnica",
+			recarga = 10,
+			distancia = 28,
+			raioPrisao = 7,
+			alcancePrisao = 70,
+			duracaoPrisao = 4,
+			presoPor = 1.5,
+			segurarMax = 1.0,
+		},
+		V = {
+			nome = "Poder roubado",
+			recarga = 20,
+			requer = "PoderRoubado",
+			semRequisito = "Derrote um herói e segure F em cima dele para roubar o poder",
+			dano = 80, -- quando o herói roubado ainda não tem kit: rajada genérica
+			raio = 12,
+		},
+		G = {
+			nome = "Cataclismo Arcano",
+			recarga = 90,
+			requer = "FeiticeiroSupremo",
+			semRequisito = "Só roubando o poder do Cronomante",
+			dano = 90,
+			aviso = 2.5, -- segundos de círculo no chão antes de explodir
+			raio = 10,
 		},
 	},
 

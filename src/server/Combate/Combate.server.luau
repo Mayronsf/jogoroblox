@@ -308,6 +308,12 @@ local function criarCtx(jogador: Player, est: EstadoJogador, tecla: string, toke
 end
 
 -- Confere e gasta carga/especial. Devolve false se não pode usar agora.
+-- Fase 4 do Soberano (e outros efeitos futuros) deixam as recargas mais rápidas.
+local function multRecarga(est: EstadoJogador): number
+	local m = est.personagem and est.personagem:GetAttribute("MultRecarga")
+	return if typeof(m) == "number" then m else 1
+end
+
 local function podeUsar(jogador: Player, est: EstadoJogador, tecla: string): boolean
 	local personagem = est.personagem
 	if not personagem or not Alvos.vivo(personagem) or jogador.Character ~= personagem then
@@ -328,6 +334,10 @@ local function podeUsar(jogador: Player, est: EstadoJogador, tecla: string): boo
 	if not def then
 		return false
 	end
+	if def.requer and personagem:GetAttribute(def.requer) == nil then
+		Remotos.Aviso:FireClient(jogador, def.semRequisito or ("Você ainda não pode usar " .. def.nome))
+		return false
+	end
 	if def.joia and not temJoia(personagem, def.joia) then
 		Remotos.Aviso:FireClient(jogador, "Você ainda não tem a " .. def.nome)
 		return false
@@ -339,7 +349,7 @@ local function podeUsar(jogador: Player, est: EstadoJogador, tecla: string): boo
 		end
 	end
 	if tecla == "Clique" then
-		local intervalo = Balanceamento.funcao(est.id).intervalo
+		local intervalo = Balanceamento.funcao(est.id).intervalo * multRecarga(est)
 		local ultimo = est.compartilhado.dados.cliqueEm
 		if typeof(ultimo) == "number" and relogio() - ultimo < intervalo then
 			return false
@@ -365,7 +375,8 @@ local function gastar(jogador: Player, est: EstadoJogador, tecla: string)
 		local antes = est.cargas[tecla] or max
 		est.cargas[tecla] = antes - 1
 		if antes >= max or not est.proxima[tecla] then
-			est.proxima[tecla] = relogio() + def.recarga
+			local mult = multRecarga(est)
+			est.proxima[tecla] = relogio() + def.recarga * mult
 		end
 	end
 	publicar(jogador, est, tecla)

@@ -165,7 +165,8 @@ RunService.Heartbeat:Connect(function()
 	end
 	ultimoRegistro = t
 	for _, m in ipairs(Alvos.todos()) do
-		if m:GetAttribute("PersonagemId") == "Cronomante" then
+		-- o Soberano que roubou o Voltar no Tempo também precisa do histórico
+		if m:GetAttribute("PersonagemId") == "Cronomante" or m:GetAttribute("PoderRoubado") == "Cronomante" then
 			local r = Alvos.raiz(m)
 			local h = Alvos.humanoid(m)
 			if r and h then

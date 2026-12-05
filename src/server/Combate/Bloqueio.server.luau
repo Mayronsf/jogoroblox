@@ -10,6 +10,7 @@ local Balanceamento = require(ReplicatedStorage:WaitForChild("Combate"):WaitForC
 local Alvos = require(script.Parent.Alvos)
 local Remotos = require(script.Parent.Remotos)
 local Status = require(script.Parent.Status)
+local Soberano = require(script.Parent.Kits.Soberano)
 
 local B = Balanceamento.BLOQUEIO
 
@@ -26,6 +27,10 @@ end
 Remotos.Bloqueio.OnServerEvent:Connect(function(jogador: Player, ligar: any)
 	local c = jogador.Character
 	if not c or typeof(ligar) ~= "boolean" then
+		return
+	end
+	-- Soberano em cima de herói caído: F rouba o poder em vez de bloquear
+	if ligar and Soberano.tentarAbsorver(c) then
 		return
 	end
 	if ligar and podeBloquear(c) then

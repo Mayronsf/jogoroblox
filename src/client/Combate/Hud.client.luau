@@ -360,6 +360,16 @@ local function montarSlots(): { [string]: HudTemas.Slot }
 			local dono = portador[def.joia]
 			s.motivo = if dono then "Portador: " .. dono else "Sem a joia"
 		end
+		-- teclas que precisam de algo antes (ex.: V e G do Soberano)
+		if def.requer and personagem and personagem:GetAttribute(def.requer) == nil then
+			s.bloqueado = true
+			s.motivo = if def.requer == "PoderRoubado" then "Roube um herói (F)" else "Roube o Cronomante"
+		end
+		-- V do Soberano mostra o nome do poder roubado
+		local roubado = personagem and personagem:GetAttribute("PoderRoubadoNome")
+		if def.requer == "PoderRoubado" and typeof(roubado) == "string" then
+			s.nome = roubado
+		end
 		slots[tecla] = s
 	end
 

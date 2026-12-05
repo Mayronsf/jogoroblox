@@ -9,6 +9,8 @@
 --   /contagem <seg>    liga a contagem "VILÃO CHEGA EM" no topo da tela
 --   /joias tudo        dá as 6 joias ao Titã
 --   /boneco            cria os bonecos de treino na sua frente
+--   /roubar <Id>       Soberano: rouba o poder do herói (ex.: /roubar Cronomante)
+--   /vida <0-100>      põe sua vida nessa porcentagem (testa as fases do Soberano)
 --
 -- O Campo de Treino (botão no lobby) já tem bonecos; /boneco cria dois na sua frente.
 
@@ -130,6 +132,29 @@ comando("joias", function(jogador, _args)
 			table.insert(todas, j.id)
 		end
 		c:SetAttribute("Joias", table.concat(todas, ","))
+	end
+end)
+
+comando("roubar", function(jogador, args)
+	local c = jogador.Character
+	local id = args[1]
+	if not c or not id then
+		return
+	end
+	c:SetAttribute("PoderRoubado", id)
+	local defR = Balanceamento.kit(id).R
+	c:SetAttribute("PoderRoubadoNome", if defR then defR.nome else "Rajada de " .. id)
+	if id == "Cronomante" then
+		c:SetAttribute("FeiticeiroSupremo", true)
+	end
+end)
+
+comando("vida", function(jogador, args)
+	local c = jogador.Character
+	local h = c and c:FindFirstChildOfClass("Humanoid")
+	local pct = tonumber(args[1])
+	if h and pct then
+		h.Health = h.MaxHealth * math.clamp(pct, 1, 100) / 100
 	end
 end)
 
