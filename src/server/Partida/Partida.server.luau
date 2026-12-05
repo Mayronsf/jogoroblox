@@ -824,7 +824,7 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 				if not cronoVivo then
 					joiaFrente1Tomada = true
 					if tiranoModelo then
-						tiranoModelo:SetAttribute("Joias", "Poder,Espaco,Realidade,Alma,Tempo")
+						-- a Joia da Era cai onde o Cronomante morreu e o Titã pega (Combate/Joias.luau)
 					end
 				end
 			end

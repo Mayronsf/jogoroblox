@@ -16,6 +16,9 @@ local VERMELHO = Color3.fromRGB(235, 50, 60)
 local LARANJA = Color3.fromRGB(255, 150, 40)
 local DOURADO = Color3.fromRGB(255, 205, 90)
 
+local VERDE = Color3.fromRGB(60, 220, 110)
+local AMARELO = Color3.fromRGB(255, 220, 60)
+
 local Kit: Tipos.Kit = {}
 
 -- Clique segurado: giro da lâmina dupla --------------------------------------------
@@ -334,6 +337,64 @@ Kit.C = {
 		pararSom()
 	end,
 	segurarFim = function(_ctx) end,
+}
+
+-- V: Joia da Era (pega do Cronomante) --------------------------------------------------
+
+Kit.V = {
+	-- para o tempo dos heróis em volta
+	toque = function(ctx)
+		local d = ctx.def
+		local centro = ctx.raiz.Position
+		Sons.tocar("joia", ctx.raiz)
+		Efeitos.explosao(centro, d.raio, VERDE, 0.5)
+		Efeitos.circulo(centro - Vector3.new(0, 3, 0), d.raio, VERDE, d.atordoa, 0.5)
+		for _, a in ipairs(Alvos.naEsfera(centro, d.raio, ctx.personagem)) do
+			Status.aplicar(a, "atordoado", d.atordoa)
+		end
+	end,
+	-- segurou: volta a vida (cura grande, fora da regra de 25%)
+	segurarFim = function(ctx)
+		local d = ctx.def
+		Sons.tocar("joia", ctx.raiz)
+		Efeitos.explosao(ctx.raiz.Position, 7, VERDE, 0.6)
+		Dano.curar(ctx.personagem, d.cura, true)
+	end,
+}
+
+-- G: Joia do Pensamento (pega do Autômato) ----------------------------------------------
+
+Kit.G = {
+	-- confunde um herói: controles invertidos
+	toque = function(ctx)
+		local d = ctx.def
+		local alvo = Alvos.maisPertoDaMira(ctx.peito(), ctx.mira(), d.alcance, ctx.personagem)
+		if not alvo then
+			return
+		end
+		local r = Alvos.raiz(alvo) :: BasePart
+		Efeitos.feixe(ctx.mao(), r.Position, AMARELO, 0.4, 0.3)
+		Sons.tocar("joia", r)
+		Dano.aplicar(ctx.personagem, alvo, d.dano, { distancia = true })
+		Status.aplicar(alvo, "invertido", d.invertido)
+	end,
+	-- segurou: revela todos os heróis no mapa e deixa marcados
+	segurarFim = function(ctx)
+		local d = ctx.def
+		local centro = ctx.raiz.Position
+		Sons.tocar("joia", ctx.raiz)
+		Efeitos.explosao(centro, 10, AMARELO, 0.6)
+		for _, a in ipairs(Alvos.naEsfera(centro, d.raioRevelar, ctx.personagem)) do
+			local r = Alvos.raiz(a)
+			if r then
+				Efeitos.feixe(centro + Vector3.new(0, 4, 0), r.Position, AMARELO, 0.15, 0.6)
+			end
+			if a:GetAttribute("Invisivel") then
+				require(script.Parent.Visual).voltar(a)
+			end
+			Status.aplicar(a, "marcado", d.duracaoRevelar, d.multRevelar)
+		end
+	end,
 }
 
 return Kit

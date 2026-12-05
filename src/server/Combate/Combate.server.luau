@@ -576,3 +576,6 @@ end
 Players.PlayerRemoving:Connect(function(p)
 	estados[p] = nil
 end)
+
+-- joias que caem quando o portador morre (o Titã vai pegar)
+require(script.Parent.Joias).iniciar()

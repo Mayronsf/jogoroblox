@@ -518,12 +518,23 @@ Balanceamento.KITS = {
 			segurar = "Voltar a vida",
 			joia = "Era",
 			recarga = 25,
+			raio = 20, -- toque: para o tempo dos heróis em volta
+			atordoa = 1.5,
+			cura = 500, -- segurar: volta a vida
+			segurarMax = 1.0,
 		},
 		G = {
 			nome = "Joia do Pensamento",
 			segurar = "Revelar heróis",
 			joia = "Pensamento",
 			recarga = 20,
+			alcance = 70, -- toque: confunde um herói (controles invertidos)
+			dano = 40,
+			invertido = 3,
+			raioRevelar = 150, -- segurar: revela e marca todos
+			duracaoRevelar = 6,
+			multRevelar = 1.2,
+			segurarMax = 1.0,
 		},
 	},
 	-- Lote 1 de heróis ------------------------------------------------------------------
@@ -1426,6 +1437,12 @@ Balanceamento.JOIAS = {
 	{ id = "Pensamento", nome = "Pensamento", tecla = "G", cor = Color3.fromRGB(255, 220, 60), portador = "Automato" },
 }
 Balanceamento.JOIAS_INICIAIS = "Forca,Vazio,Ilusao,Espirito"
+
+-- Joias que caem no chão quando o portador morre (o Titã precisa ir pegar).
+Balanceamento.JOIAS_COLETA = {
+	raioPegar = 6, -- studs: o Titã encosta e pega
+	botPegaEm = 2, -- segundos: Titã da IA puxa a joia sozinho
+}
 
 -- Ordem das teclas no painel.
 Balanceamento.TECLAS = { "Q", "E", "R", "C", "V", "G", "X", "F" }
