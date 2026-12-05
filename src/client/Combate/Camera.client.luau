@@ -169,10 +169,11 @@ local Sons = require(game:GetService("ReplicatedStorage"):WaitForChild("Combate"
 
 local faixa = HudTemas.texto({
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.3),
-	Size = UDim2.fromOffset(600, 60),
+	-- abaixo da mira: o topo da tela é do relógio da rodada e da faixa da Era
+	Position = UDim2.fromScale(0.5, 0.64),
+	Size = UDim2.fromOffset(600, 50),
 	Font = Enum.Font.Oswald,
-	TextSize = 52,
+	TextSize = 42,
 	TextColor3 = LARANJA,
 	TextStrokeTransparency = 0.2,
 	TextTransparency = 1,

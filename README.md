@@ -49,6 +49,8 @@ O mapa fica no arquivo `.rbxl` dentro de `place/`. Os scripts ficam em `src/` co
 
 ## Como trabalhar
 
+> Usa IA (Claude, Codex, Cursor)? O passo a passo de Rojo, Team Create e MCP do Studio está no [`AGENTS.md`](AGENTS.md).
+
 1. Clone o repositório.
 2. Abra `place/Lobby.rbxl` no Roblox Studio.
 3. Instale o [Rojo](https://rojo.space) (plugin no Studio e programa no computador) e rode `rojo serve` na pasta do projeto. Os scripts de `src/` passam a sincronizar com o Studio em tempo real.
