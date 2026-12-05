@@ -3,7 +3,7 @@
 > Leia o `AGENTS.md` antes. Ele explica o Rojo, o Team Create e o MCP do Studio.
 > Estado de 05/12/2026, commit `c0b8673`. Faça `git pull origin main` antes de começar.
 
-O combate está pronto: 27 heróis com kit, joias do Titã, Ritual e Coroação do Soberano.
+O combate está pronto: os 28 heróis com kit, joias do Titã, Ritual e Coroação do Soberano.
 Faltam 3 partes que são do Mayron (Lobby, Partida e IA), em ordem de prioridade.
 
 ---
