@@ -986,20 +986,19 @@ function PaineisSistema.criarTutorial(parent: Instance, aoFechar: () -> ()): (Fr
 		pips[i] = p
 	end
 
-	-- Botão Próximo (rodapé direito, destaque esmeralda/ouro)
+	-- Botão Próximo (rodapé direito, destaque esmeralda/ouro sem escurecer o texto)
 	local nextBtn = Instance.new("TextButton")
 	nextBtn.Size = UDim2.fromOffset(186, 48)
 	nextBtn.Position = UDim2.new(1, -28, 1, -26)
 	nextBtn.AnchorPoint = Vector2.new(1, 1)
-	nextBtn.BackgroundColor3 = Tema.Cores.EsmeraldaFundo
+	nextBtn.BackgroundColor3 = Tema.Cores.EsmeraldaVivo
 	nextBtn.BorderSizePixel = 0
 	nextBtn.Text = "PRÓXIMO  >"
 	nextBtn.Font = Tema.Fontes.Display
 	nextBtn.TextSize = 24
-	nextBtn.TextColor3 = Tema.Cores.TextoPrincipal
+	nextBtn.TextColor3 = Tema.Cores.FundoProfundo
 	nextBtn.ZIndex = 26
 	nextBtn.Parent = panel
-	Tema.aplicarGradienteEsmeralda(nextBtn)
 	local nSt = Instance.new("UIStroke")
 	nSt.Color = Tema.Cores.OuroClaro
 	nSt.Thickness = 2

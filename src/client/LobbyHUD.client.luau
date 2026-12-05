@@ -1,9 +1,10 @@
 --!strict
 -- HUD Principal do Lobby "Dia do Juízo":
--- Topbar expansível (+ -> Configurações, Como Jogar, Novidades, Jogadores),
--- Contador PRÓXIMA RODADA segmentado no topo central,
--- Controles Art Déco no canto inferior esquerdo ([M] Armário + Ingresso Perfurado [T] LOJA | SEUS BILHETES),
--- e gerenciamento centralizado de todos os modais.
+-- - Topbar expansível (+ -> Configurações, Como Jogar, Novidades, Jogadores)
+-- - Contador PRÓXIMA RODADA segmentado + Badge da Era Atual (Soberano de Ferro <-> Titã Eterno) com Objetivos da Lore
+-- - Controles Art Déco no canto inferior esquerdo ([M] Armário + Ingresso Perfurado [T] LOJA | SEUS BILHETES)
+-- - Auto-abertura do Tutorial ao logar no centro do selo verde
+-- - Convite para Treinar com Amigo + ocultação automática no Campo de Treino
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local uiFolder = script.Parent:WaitForChild("UI")
 local Tema = require(uiFolder:WaitForChild("TemaJuizo"))
+local Dados = require(uiFolder:WaitForChild("ElencoDados"))
 local PaineisSistema = require(uiFolder:WaitForChild("PaineisSistema"))
 local PaineisColecaoLoja = require(uiFolder:WaitForChild("PaineisColecaoLoja"))
 
@@ -30,7 +32,7 @@ gui.IgnoreGuiInset = true
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
--- Container de escala responsiva para os modais (mantém nitidez de 720p a 1440p!)
+-- Container de escala responsiva para os modais
 local modalLayer = Instance.new("Frame")
 modalLayer.Name = "CamadaModais"
 modalLayer.Size = UDim2.fromScale(1, 1)
@@ -56,7 +58,7 @@ end
 atualizarEscala()
 
 -- =====================================================================
--- GERENCIADOR DE MODAIS (abre 1 por vez, fecha com ESC ou clicando fora)
+-- GERENCIADOR DE MODAIS
 -- =====================================================================
 local modais: { [string]: Frame } = {}
 local modalAtivo: string? = nil
@@ -79,12 +81,184 @@ local modalArmario = PaineisColecaoLoja.criarArmario(modalLayer, fecharTodos, fu
 	abrirModal("Loja")
 end)
 
+-- Modal leve de Objetivos da Era Atual (Soberano <-> Titã)
+local modalEra, _, eraContent = Tema.criarMolduraModal(modalLayer, {
+	Titulo = "OBJETIVO DA RODADA",
+	Largura = 680,
+	Altura = 370,
+	AoFechar = fecharTodos,
+})
+local eraHeadline = Instance.new("TextLabel")
+eraHeadline.Size = UDim2.new(1, 0, 0, 36)
+eraHeadline.BackgroundTransparency = 1
+eraHeadline.Font = Tema.Fontes.Display
+eraHeadline.TextSize = 30
+eraHeadline.TextColor3 = Tema.Cores.EsmeraldaBrilho
+eraHeadline.Parent = eraContent
+
+local eraArenas = Instance.new("TextLabel")
+eraArenas.Size = UDim2.new(1, 0, 0, 22)
+eraArenas.Position = UDim2.fromOffset(0, 38)
+eraArenas.BackgroundTransparency = 1
+eraArenas.Font = Tema.Fontes.Titulo
+eraArenas.TextSize = 12
+eraArenas.TextColor3 = Tema.Cores.OuroClaro
+eraArenas.Parent = eraContent
+
+local function criarBlocoObjetivo(yPos: number, titulo: string, corBorda: Color3): TextLabel
+	local f = Instance.new("Frame")
+	f.Size = UDim2.new(1, 0, 0, 96)
+	f.Position = UDim2.fromOffset(0, yPos)
+	f.BackgroundColor3 = Tema.Cores.FundoProfundo
+	f.BorderSizePixel = 0
+	f.Parent = eraContent
+	local st = Instance.new("UIStroke")
+	st.Color = corBorda
+	st.Thickness = 1.5
+	st.Parent = f
+
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.new(1, -24, 0, 24)
+	t.Position = UDim2.fromOffset(12, 8)
+	t.BackgroundTransparency = 1
+	t.Text = titulo
+	t.Font = Tema.Fontes.Display
+	t.TextSize = 20
+	t.TextColor3 = corBorda
+	t.TextXAlignment = Enum.TextXAlignment.Left
+	t.Parent = f
+
+	local body = Instance.new("TextLabel")
+	body.Size = UDim2.new(1, -24, 0, 56)
+	body.Position = UDim2.fromOffset(12, 34)
+	body.BackgroundTransparency = 1
+	body.TextWrapped = true
+	body.Font = Tema.Fontes.Corpo
+	body.TextSize = 14
+	body.TextColor3 = Tema.Cores.TextoPrincipal
+	body.TextXAlignment = Enum.TextXAlignment.Left
+	body.TextYAlignment = Enum.TextYAlignment.Top
+	body.Parent = f
+	return body
+end
+local lblObjTirano = criarBlocoObjetivo(74, "OBJETIVO DO TIRANO", Tema.Cores.OuroClaro)
+local lblObjHerois = criarBlocoObjetivo(182, "OBJETIVO DOS HERÓIS (ESQUADRÃO + IA)", Tema.Cores.EsmeraldaBrilho)
+
+-- Modal Convidar Amigo para a Arena de Treino
+local modalConvidar, _, convContent = Tema.criarMolduraModal(modalLayer, {
+	Titulo = "TREINAR COM UM AMIGO",
+	Largura = 540,
+	Altura = 390,
+	AoFechar = fecharTodos,
+})
+local convInfo = Instance.new("TextLabel")
+convInfo.Size = UDim2.new(1, 0, 0, 32)
+convInfo.BackgroundTransparency = 1
+convInfo.Text = "Escolha um jogador da sala para enviar um convite de duelo amistoso no Campo de Treino."
+convInfo.TextWrapped = true
+convInfo.Font = Tema.Fontes.Corpo
+convInfo.TextSize = 13
+convInfo.TextColor3 = Tema.Cores.TextoSecundario
+convInfo.Parent = convContent
+
+local convScroll = Instance.new("ScrollingFrame")
+convScroll.Size = UDim2.new(1, 0, 1, -46)
+convScroll.Position = UDim2.fromOffset(0, 42)
+convScroll.BackgroundColor3 = Tema.Cores.FundoProfundo
+convScroll.BorderSizePixel = 0
+convScroll.ScrollBarThickness = 4
+convScroll.ScrollBarImageColor3 = Tema.Cores.OuroMedio
+convScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+convScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+convScroll.Parent = convContent
+local convStroke = Instance.new("UIStroke")
+convStroke.Color = Tema.Cores.OuroLinha
+convStroke.Thickness = 1
+convStroke.Parent = convScroll
+Instance.new("UIListLayout", convScroll).Padding = UDim.new(0, 8)
+local cPad = Instance.new("UIPadding")
+cPad.PaddingTop = UDim.new(0, 10)
+cPad.PaddingLeft = UDim.new(0, 10)
+cPad.PaddingRight = UDim.new(0, 10)
+cPad.Parent = convScroll
+
+local function preencherListaAmigos()
+	for _, c in ipairs(convScroll:GetChildren()) do
+		if c:IsA("Frame") or c:IsA("TextLabel") then c:Destroy() end
+	end
+	local encontrou = false
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= player then
+			encontrou = true
+			local row = Instance.new("Frame")
+			row.Size = UDim2.new(1, 0, 0, 48)
+			row.BackgroundColor3 = Tema.Cores.FundoCard
+			row.BorderSizePixel = 0
+			row.Parent = convScroll
+			local rs = Instance.new("UIStroke")
+			rs.Color = Tema.Cores.OuroLinha
+			rs.Thickness = 1
+			rs.Parent = row
+
+			local nm = Instance.new("TextLabel")
+			nm.Size = UDim2.new(1, -140, 1, 0)
+			nm.Position = UDim2.fromOffset(14, 0)
+			nm.BackgroundTransparency = 1
+			nm.Text = plr.DisplayName
+			nm.Font = Tema.Fontes.Subtitulo
+			nm.TextSize = 15
+			nm.TextColor3 = Tema.Cores.TextoPrincipal
+			nm.TextXAlignment = Enum.TextXAlignment.Left
+			nm.Parent = row
+
+			local btn = Instance.new("TextButton")
+			btn.Size = UDim2.fromOffset(116, 32)
+			btn.Position = UDim2.new(1, -10, 0.5, 0)
+			btn.AnchorPoint = Vector2.new(1, 0.5)
+			btn.BackgroundColor3 = Tema.Cores.EsmeraldaFundo
+			btn.BorderSizePixel = 0
+			btn.Text = "CONVIDAR"
+			btn.Font = Tema.Fontes.Display
+			btn.TextSize = 18
+			btn.TextColor3 = Tema.Cores.TextoPrincipal
+			btn.Parent = row
+			local bs = Instance.new("UIStroke")
+			bs.Color = Tema.Cores.OuroClaro
+			bs.Thickness = 1
+			bs.Parent = btn
+
+			btn.Activated:Connect(function()
+				local estado = ReplicatedStorage:FindFirstChild("LobbyEstado")
+				local ev = estado and estado:FindFirstChild("ConviteTreino")
+				if ev and ev:IsA("RemoteEvent") then
+					ev:FireServer("enviar", plr.UserId)
+					btn.Text = "ENVIADO"
+					btn.BackgroundColor3 = Tema.Cores.FundoProfundo
+				end
+			end)
+		end
+	end
+	if not encontrou then
+		local vazio = Instance.new("TextLabel")
+		vazio.Size = UDim2.new(1, 0, 0, 80)
+		vazio.BackgroundTransparency = 1
+		vazio.TextWrapped = true
+		vazio.Text = "Nenhum outro jogador no salão agora.\nVocê pode usar [E] Treinar Solo no portal atrás do selo verde!"
+		vazio.Font = Tema.Fontes.Corpo
+		vazio.TextSize = 14
+		vazio.TextColor3 = Tema.Cores.TextoSecundario
+		vazio.Parent = convScroll
+	end
+end
+
 modais["Configuracoes"] = modalConfig
 modais["Novidades"] = modalNovidades
 modais["Jogadores"] = modalJogadores
 modais["Tutorial"] = modalTutorial
 modais["Armario"] = modalArmario
 modais["Loja"] = modalLoja
+modais["Era"] = modalEra
+modais["Convidar"] = modalConvidar
 
 abrirModal = function(id: string)
 	if modalAtivo == id then
@@ -100,6 +274,8 @@ abrirModal = function(id: string)
 			resetarTutorial()
 		elseif id == "Loja" then
 			atualizarLoja()
+		elseif id == "Convidar" then
+			preencherListaAmigos()
 		end
 		alvo.Visible = true
 		modalAtivo = id
@@ -107,7 +283,7 @@ abrirModal = function(id: string)
 end
 
 -- =====================================================================
--- 1. TOPBAR EXPANSÍVEL NO TOPO ESQUERDO (ao lado dos ícones nativos do Roblox!)
+-- 1. TOPBAR EXPANSÍVEL NO TOPO ESQUERDO
 -- =====================================================================
 local topbarHost = Instance.new("Frame")
 topbarHost.Name = "TopbarUtilidades"
@@ -141,7 +317,6 @@ local function criarBotaoCircular(parent: Instance, posX: number, icone: string,
 
 	Tema.criarIconeVetorial(btn, icone, Tema.Cores.TextoPrincipal, 18)
 
-	-- Tooltip nítido Art Déco ao passar o mouse
 	local tip = Instance.new("TextLabel")
 	tip.AutomaticSize = Enum.AutomaticSize.X
 	tip.Size = UDim2.fromOffset(0, 22)
@@ -199,36 +374,27 @@ toggleBtn = criarBotaoCircular(topbarHost, 0, "Fechar", "Menu", function()
 	atualizarTopbar()
 end)
 
-table.insert(utilButtons, criarBotaoCircular(topbarHost, 48, "Engrenagem", "Configurações", function()
-	abrirModal("Configuracoes")
-end))
-table.insert(utilButtons, criarBotaoCircular(topbarHost, 96, "Ajuda", "Como Jogar", function()
-	abrirModal("Tutorial")
-end))
-table.insert(utilButtons, criarBotaoCircular(topbarHost, 144, "Jornal", "O Que Há de Novo", function()
-	abrirModal("Novidades")
-end))
-table.insert(utilButtons, criarBotaoCircular(topbarHost, 192, "Jogadores", "Jogadores [P]", function()
-	abrirModal("Jogadores")
-end))
+table.insert(utilButtons, criarBotaoCircular(topbarHost, 48, "Engrenagem", "Configurações", function() abrirModal("Configuracoes") end))
+table.insert(utilButtons, criarBotaoCircular(topbarHost, 96, "Ajuda", "Como Jogar", function() abrirModal("Tutorial") end))
+table.insert(utilButtons, criarBotaoCircular(topbarHost, 144, "Jornal", "O Que Há de Novo", function() abrirModal("Novidades") end))
+table.insert(utilButtons, criarBotaoCircular(topbarHost, 192, "Jogadores", "Jogadores [P]", function() abrirModal("Jogadores") end))
 
 -- =====================================================================
--- 2. TOPO CENTRAL: PRÓXIMA RODADA (Tipografia limpa + barra segmentada dourada!)
+-- 2. TOPO CENTRAL: PRÓXIMA RODADA + BADGE DE ERA (SOBERANO <-> TITÃ)
 -- =====================================================================
 local timerHost = Instance.new("Frame")
 timerHost.Name = "ProximaRodada"
-timerHost.Size = UDim2.fromOffset(230, 64)
+timerHost.Size = UDim2.fromOffset(290, 92)
 timerHost.Position = UDim2.new(0.5, 0, 0, 12)
 timerHost.AnchorPoint = Vector2.new(0.5, 0)
 timerHost.BackgroundTransparency = 1
 timerHost.ZIndex = 10
 timerHost.Parent = gui
 
--- Linhas finas douradas flanqueando o rótulo (zero caixa pesada!)
 for _, side in ipairs({ -1, 1 }) do
 	local line = Instance.new("Frame")
-	line.Size = UDim2.fromOffset(36, 1)
-	line.Position = UDim2.new(0.5 + side * 0.34, 0, 0, 10)
+	line.Size = UDim2.fromOffset(38, 1)
+	line.Position = UDim2.new(0.5 + side * 0.28, 0, 0, 10)
 	line.AnchorPoint = Vector2.new(0.5, 0.5)
 	line.BackgroundColor3 = Tema.Cores.OuroMedio
 	line.BackgroundTransparency = 0.25
@@ -270,7 +436,6 @@ timerLabel.TextSize = 34
 timerLabel.TextColor3 = Tema.Cores.TextoPrincipal
 timerLabel.Parent = timerHost
 
--- Barra de 14 pips segmentados sob o timer (referência direta da tela de seleção!)
 local TOTAL_PIPS = 14
 local timerPips: { Frame } = {}
 local pipsRow = Instance.new("Frame")
@@ -289,6 +454,33 @@ for i = 1, TOTAL_PIPS do
 	timerPips[i] = pip
 end
 
+-- Botão discreto da Era Atual (Soberano de Ferro <-> Titã Eterno) clicável para ver os objetivos!
+local eraPill = Instance.new("TextButton")
+eraPill.Name = "BotaoEraAtual"
+eraPill.AutomaticSize = Enum.AutomaticSize.X
+eraPill.Size = UDim2.fromOffset(0, 26)
+eraPill.Position = UDim2.new(0.5, 0, 0, 66)
+eraPill.AnchorPoint = Vector2.new(0.5, 0)
+eraPill.BackgroundColor3 = Tema.Cores.FundoProfundo
+eraPill.BackgroundTransparency = 0.08
+eraPill.BorderSizePixel = 0
+eraPill.Text = "ERA: DIA DO JUÍZO • SOBERANO DE FERRO"
+eraPill.Font = Tema.Fontes.Titulo
+eraPill.TextSize = 11
+eraPill.TextColor3 = Tema.Cores.EsmeraldaBrilho
+eraPill.Parent = timerHost
+local eraPad = Instance.new("UIPadding")
+eraPad.PaddingLeft = UDim.new(0, 14)
+eraPad.PaddingRight = UDim.new(0, 14)
+eraPad.Parent = eraPill
+local eraPillSt = Instance.new("UIStroke")
+eraPillSt.Color = Tema.Cores.EsmeraldaVivo
+eraPillSt.Thickness = 1.5
+eraPillSt.Parent = eraPill
+eraPill.Activated:Connect(function()
+	abrirModal("Era")
+end)
+
 -- =====================================================================
 -- 3. CANTO INFERIOR ESQUERDO: [M] ARMÁRIO + [T] INGRESSO LOJA | SEUS BILHETES
 -- =====================================================================
@@ -301,7 +493,6 @@ bottomLeft.BackgroundTransparency = 1
 bottomLeft.ZIndex = 10
 bottomLeft.Parent = gui
 
--- Botão [M] Armário (moldura dupla Art Déco nítida, ícone vetorial, placa "07")
 local btnArmario = Instance.new("TextButton")
 btnArmario.Name = "BotaoArmario"
 btnArmario.Size = UDim2.fromOffset(96, 110)
@@ -332,7 +523,6 @@ armInnerSt.Parent = armInner
 
 Tema.criarBadgeTecla(btnArmario, "M", UDim2.fromOffset(-7, -7), 22)
 
--- Cabeçalho "07"
 local armNum = Instance.new("TextLabel")
 armNum.Size = UDim2.new(1, -12, 0, 20)
 armNum.Position = UDim2.fromOffset(6, 5)
@@ -348,7 +538,6 @@ armNumSt.Color = Tema.Cores.OuroLinha
 armNumSt.Thickness = 1
 armNumSt.Parent = armNum
 
--- Ícone vetorial de Armário Art Déco (zero emoji!)
 local armIconHost = Instance.new("Frame")
 armIconHost.Size = UDim2.fromOffset(38, 42)
 armIconHost.Position = UDim2.new(0.5, 0, 0, 29)
@@ -358,7 +547,6 @@ armIconHost.ZIndex = 11
 armIconHost.Parent = armInner
 Tema.criarIconeVetorial(armIconHost, "Armario", Tema.Cores.OuroMedio, 34)
 
--- Faixa inferior dourada "ARMÁRIO"
 local armFoot = Instance.new("Frame")
 armFoot.Size = UDim2.new(1, -8, 0, 22)
 armFoot.Position = UDim2.new(0, 4, 1, -26)
@@ -379,11 +567,8 @@ armFootLbl.ZIndex = 12
 armFootLbl.Parent = armFoot
 
 Tema.adicionarHover(btnArmario, Tema.Cores.FundoProfundo, Color3.fromRGB(22, 34, 28))
-btnArmario.Activated:Connect(function()
-	abrirModal("Armario")
-end)
+btnArmario.Activated:Connect(function() abrirModal("Armario") end)
 
--- Ingresso Perfurado [T] LOJA | SEUS BILHETES (fiel à ref. 6 e 7, adaptado para Esmeralda & Ouro!)
 local ticketHost = Instance.new("Frame")
 ticketHost.Name = "IngressoLoja"
 ticketHost.Size = UDim2.fromOffset(298, 76)
@@ -399,7 +584,6 @@ tkStroke.Color = Tema.Cores.OuroClaro
 tkStroke.Thickness = 2
 tkStroke.Parent = ticketHost
 
--- Moldura interna fina do ingresso
 local tkInner = Instance.new("Frame")
 tkInner.Size = UDim2.new(1, -8, 1, -8)
 tkInner.Position = UDim2.fromOffset(4, 4)
@@ -412,7 +596,6 @@ tkInnerSt.Thickness = 1
 tkInnerSt.Transparency = 0.3
 tkInnerSt.Parent = tkInner
 
--- Recortes semicirculares laterais (efeito ingresso perfurado real!)
 for _, sx in ipairs({ 0, 1 }) do
 	local notch = Instance.new("Frame")
 	notch.Size = UDim2.fromOffset(12, 12)
@@ -429,7 +612,6 @@ end
 
 Tema.criarBadgeTecla(ticketHost, "T", UDim2.fromOffset(-7, -7), 22)
 
--- Botão principal LOJA (parte esquerda do ingresso)
 local btnLoja = Instance.new("TextButton")
 btnLoja.Name = "BotaoLoja"
 btnLoja.Size = UDim2.new(0.62, 0, 1, 0)
@@ -460,7 +642,6 @@ lojaTitle.TextColor3 = Tema.Cores.OuroClaro
 lojaTitle.ZIndex = 12
 lojaTitle.Parent = btnLoja
 
--- 5 losangos dourados no rodapé do ingresso (zero emoji!)
 local diaRow = Instance.new("Frame")
 diaRow.Size = UDim2.fromOffset(66, 8)
 diaRow.Position = UDim2.new(0.5, 0, 1, -13)
@@ -479,11 +660,8 @@ for i = 1, 5 do
 	d.Parent = diaRow
 end
 
-btnLoja.Activated:Connect(function()
-	abrirModal("Loja")
-end)
+btnLoja.Activated:Connect(function() abrirModal("Loja") end)
 
--- Picote vertical pontilhado separando LOJA do canhoto SEUS BILHETES
 for i = 1, 9 do
 	local dot = Instance.new("Frame")
 	dot.Size = UDim2.fromOffset(2, 4)
@@ -494,7 +672,6 @@ for i = 1, 9 do
 	dot.Parent = ticketHost
 end
 
--- Canhoto direito: SEUS BILHETES
 local stub = Instance.new("TextButton")
 stub.Name = "CanhotoBilhetes"
 stub.Size = UDim2.new(0.38, -2, 1, 0)
@@ -505,9 +682,7 @@ stub.BorderSizePixel = 0
 stub.Text = ""
 stub.ZIndex = 12
 stub.Parent = ticketHost
-stub.Activated:Connect(function()
-	abrirModal("Loja")
-end)
+stub.Activated:Connect(function() abrirModal("Loja") end)
 
 local stubTitle = Instance.new("TextLabel")
 stubTitle.Size = UDim2.new(1, 0, 0, 15)
@@ -542,10 +717,72 @@ bilVal.ZIndex = 13
 bilVal.Parent = stub
 
 -- =====================================================================
--- 4. ATALHOS DE TECLADO + SINCRONIZAÇÃO COM SERVIDOR
+-- 4. TOAST DE CONVITE DE AMIGO PARA TREINO (canto superior direito)
 -- =====================================================================
+local toast = Instance.new("Frame")
+toast.Name = "ConviteRecebido"
+toast.Size = UDim2.fromOffset(310, 96)
+toast.Position = UDim2.new(1, -18, 0, 74)
+toast.AnchorPoint = Vector2.new(1, 0)
+toast.BackgroundColor3 = Tema.Cores.FundoProfundo
+toast.BorderSizePixel = 0
+toast.Visible = false
+toast.ZIndex = 18
+toast.Parent = gui
+local toastSt = Instance.new("UIStroke")
+toastSt.Color = Tema.Cores.EsmeraldaBrilho
+toastSt.Thickness = 2
+toastSt.Parent = toast
+
+local toastLbl = Instance.new("TextLabel")
+toastLbl.Size = UDim2.new(1, -20, 0, 40)
+toastLbl.Position = UDim2.fromOffset(10, 8)
+toastLbl.BackgroundTransparency = 1
+toastLbl.TextWrapped = true
+toastLbl.Text = "Um amigo convidou você para o Campo de Treino!"
+toastLbl.Font = Tema.Fontes.Subtitulo
+toastLbl.TextSize = 13
+toastLbl.TextColor3 = Tema.Cores.TextoPrincipal
+toastLbl.TextXAlignment = Enum.TextXAlignment.Left
+toastLbl.Parent = toast
+
+local btnAceitar = Instance.new("TextButton")
+btnAceitar.Size = UDim2.fromOffset(136, 30)
+btnAceitar.Position = UDim2.new(0, 10, 1, -38)
+btnAceitar.BackgroundColor3 = Tema.Cores.EsmeraldaFundo
+btnAceitar.BorderSizePixel = 0
+btnAceitar.Text = "ACEITAR"
+btnAceitar.Font = Tema.Fontes.Display
+btnAceitar.TextSize = 18
+btnAceitar.TextColor3 = Tema.Cores.TextoPrincipal
+btnAceitar.Parent = toast
+
+local btnRecusar = Instance.new("TextButton")
+btnRecusar.Size = UDim2.fromOffset(136, 30)
+btnRecusar.Position = UDim2.new(1, -146, 1, -38)
+btnRecusar.BackgroundColor3 = Tema.Cores.FundoCard
+btnRecusar.BorderSizePixel = 0
+btnRecusar.Text = "RECUSAR"
+btnRecusar.Font = Tema.Fontes.Display
+btnRecusar.TextSize = 18
+btnRecusar.TextColor3 = Tema.Cores.TextoSecundario
+btnRecusar.Parent = toast
+
+-- =====================================================================
+-- 5. ATALHOS, OCULTAÇÃO NO TREINO, SINCRONIZAÇÃO E TUTORIAL AO LOGAR
+-- =====================================================================
+local function atualizarVisibilidadeModo()
+	local noTreino = player:GetAttribute("Modo") == "Treino"
+	gui.Enabled = not noTreino
+	if noTreino then
+		fecharTodos()
+	end
+end
+player:GetAttributeChangedSignal("Modo"):Connect(atualizarVisibilidadeModo)
+atualizarVisibilidadeModo()
+
 UserInputService.InputBegan:Connect(function(input, gp)
-	if gp then return end
+	if gp or not gui.Enabled then return end
 	if input.KeyCode == Enum.KeyCode.M then
 		abrirModal("Armario")
 	elseif input.KeyCode == Enum.KeyCode.T then
@@ -566,30 +803,82 @@ player:GetAttributeChangedSignal("Bilhetes"):Connect(atualizarBilhetesHUD)
 atualizarBilhetesHUD()
 
 task.spawn(function()
-	local estado = ReplicatedStorage:WaitForChild("LobbyEstado", 10)
+	local estado = ReplicatedStorage:WaitForChild("LobbyEstado", 15)
 	if not estado then return end
+
+	-- Sincronizar timer
 	local tempo = estado:WaitForChild("TempoRestante", 10) :: IntValue?
 	local totalObj = estado:FindFirstChild("TempoTotal") :: IntValue?
-	if not tempo then return end
-
-	local function atualizarTempo()
-		local seg = math.max(0, tempo.Value)
-		local total = if totalObj and totalObj.Value > 0 then totalObj.Value else 35
-		local texto = string.format("%d:%02d", math.floor(seg / 60), seg % 60)
-		timerLabel.Text = texto
-		timerShadow.Text = texto
-
-		local ativos = math.ceil((seg / total) * TOTAL_PIPS)
-		local urgente = seg <= 5
-		timerLabel.TextColor3 = if urgente then Color3.fromRGB(255, 118, 92) else Tema.Cores.TextoPrincipal
-		for i, pip in ipairs(timerPips) do
-			if i <= ativos then
-				pip.BackgroundColor3 = if urgente then Color3.fromRGB(245, 92, 76) else Tema.Cores.OuroClaro
-			else
-				pip.BackgroundColor3 = Color3.fromRGB(36, 44, 40)
+	if tempo then
+		local function atualizarTempo()
+			local seg = math.max(0, tempo.Value)
+			local total = if totalObj and totalObj.Value > 0 then totalObj.Value else 35
+			local texto = string.format("%d:%02d", math.floor(seg / 60), seg % 60)
+			timerLabel.Text = texto
+			timerShadow.Text = texto
+			local ativos = math.ceil((seg / total) * TOTAL_PIPS)
+			local urgente = seg <= 5
+			timerLabel.TextColor3 = if urgente then Color3.fromRGB(255, 118, 92) else Tema.Cores.TextoPrincipal
+			for i, pip in ipairs(timerPips) do
+				if i <= ativos then
+					pip.BackgroundColor3 = if urgente then Color3.fromRGB(245, 92, 76) else Tema.Cores.OuroClaro
+				else
+					pip.BackgroundColor3 = Color3.fromRGB(36, 44, 40)
+				end
 			end
 		end
+		tempo.Changed:Connect(atualizarTempo)
+		atualizarTempo()
 	end
-	tempo.Changed:Connect(atualizarTempo)
-	atualizarTempo()
+
+	-- Sincronizar Era Atual (Soberano <-> Titã)
+	local eraObj = estado:FindFirstChild("EraAtual") :: StringValue?
+	local function atualizarEra()
+		local id = if eraObj and Dados.Eras[eraObj.Value] then eraObj.Value else "Soberano"
+		local info = Dados.Eras[id]
+		eraPill.Text = string.format("ERA: %s • %s", info.NomeEra, info.TiranoNome)
+		eraPill.TextColor3 = info.Cor
+		eraPillSt.Color = info.Cor
+		eraHeadline.Text = info.NomeEra .. " — " .. info.TiranoNome
+		eraHeadline.TextColor3 = info.Cor
+		eraArenas.Text = "ARENAS DA ERA:  " .. info.Arenas
+		lblObjTirano.Text = info.ObjetivoTirano
+		lblObjHerois.Text = info.ObjetivoHerois
+	end
+	if eraObj then
+		eraObj.Changed:Connect(atualizarEra)
+	end
+	atualizarEra()
+
+	-- Convite de Treino com Amigo
+	local evConv = estado:FindFirstChild("ConviteTreino")
+	if evConv and evConv:IsA("RemoteEvent") then
+		evConv.OnClientEvent:Connect(function(acao: string, _uid: number?, nomeAmigo: string?)
+			if acao == "abrir_lista" then
+				abrirModal("Convidar")
+			elseif acao == "recebido" and nomeAmigo then
+				toastLbl.Text = nomeAmigo .. " convidou você para duelar no Campo de Treino!"
+				toast.Visible = true
+			end
+		end)
+		btnAceitar.Activated:Connect(function()
+			toast.Visible = false
+			evConv:FireServer("aceitar")
+		end)
+		btnRecusar.Activated:Connect(function()
+			toast.Visible = false
+			evConv:FireServer("recusar")
+		end)
+	end
 end)
+
+-- Abre a tela de Como Jogar / Tutorial automaticamente assim que o jogador loga!
+-- Ao fechar/pular, o jogador já está no centro do círculo verde brilhante olhando para o Trono.
+if player:GetAttribute("TutorialVisto") ~= true then
+	player:SetAttribute("TutorialVisto", true)
+	task.delay(0.55, function()
+		if player:GetAttribute("Modo") ~= "Treino" and modalAtivo == nil then
+			abrirModal("Tutorial")
+		end
+	end)
+end

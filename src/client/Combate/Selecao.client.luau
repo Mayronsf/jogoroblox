@@ -27,9 +27,9 @@ local texto = HudTemas.texto
 local canto = HudTemas.canto
 local borda = HudTemas.borda
 
-local DOURADO = Color3.fromRGB(240, 190, 80)
-local VERMELHO = Color3.fromRGB(200, 40, 40)
-local FUNDO_CARTAO = Color3.fromRGB(24, 16, 18)
+local DOURADO = Color3.fromRGB(218, 178, 96)
+local VERMELHO = Color3.fromRGB(16, 72, 42)
+local FUNDO_CARTAO = Color3.fromRGB(14, 18, 20)
 local TITULO = Enum.Font.Oswald
 
 type Info = { nome: string, titulo: string?, descricao: string?, escala: number?, temModelo: boolean? }
@@ -114,9 +114,9 @@ local fundo = novo("Frame", {
 }, {
 	novo("UIGradient", {
 		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 18, 22)),
-			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(32, 10, 16)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 6, 14)),
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(14, 34, 24)),
+			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(10, 18, 16)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(7, 9, 11)),
 		}),
 		Rotation = 35,
 	}),
@@ -128,7 +128,7 @@ for i = 1, 7 do
 		Position = UDim2.fromScale(0.22, 0.55),
 		Size = UDim2.new(0, 4, 2, 0),
 		Rotation = -70 + i * 20,
-		BackgroundColor3 = Color3.fromRGB(255, 120, 80),
+		BackgroundColor3 = Color3.fromRGB(46, 224, 118),
 		BackgroundTransparency = 0.93,
 		BorderSizePixel = 0,
 		Parent = fundo,
@@ -854,11 +854,11 @@ local function botaoMenu(pai: Instance, rotulo: string, ordem: number, destaque:
 	}, { canto(UDim.new(0, 4)), borda(DOURADO, 1.2, if destaque then 1 else 0.4) })
 end
 
-local botaoLobby = botaoMenu(menu, "CAMPO DE TREINO", 0, true)
+local botaoLobby = botaoMenu(menu, "ARENA DE TREINO", 0, false)
 botaoLobby.AnchorPoint = Vector2.new(1, 0)
 botaoLobby.Position = UDim2.new(1, -16, 0, 16)
-botaoLobby.Size = UDim2.fromOffset(200, 40)
-botaoLobby.TextSize = 14
+botaoLobby.Size = UDim2.fromOffset(186, 36)
+botaoLobby.TextSize = 12
 botaoLobby.Activated:Connect(abrir)
 
 local painelTreino = novo("Frame", {
@@ -902,3 +902,13 @@ local function atualizarMenu()
 end
 jogador:GetAttributeChangedSignal("Modo"):Connect(atualizarMenu)
 atualizarMenu()
+
+-- Abre a seleção automaticamente quando o jogador interage com o Portal da Arena de Treino no Lobby!
+task.spawn(function()
+	local lobbyEstado = ReplicatedStorage:WaitForChild("LobbyEstado", 15)
+	if not lobbyEstado then return end
+	local ev = lobbyEstado:WaitForChild("AbrirSelecaoTreino", 10)
+	if ev and ev:IsA("RemoteEvent") then
+		ev.OnClientEvent:Connect(abrir)
+	end
+end)

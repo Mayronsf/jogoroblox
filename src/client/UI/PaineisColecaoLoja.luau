@@ -1,7 +1,7 @@
 --!strict
--- Telas principais de Coleção e Loja:
--- 1. Armário / Minha Coleção [M] (grade 2x4, vitrine direita, abas Emotes/Poses/Visuais, cards de skins)
--- 2. Loja [T] (estética ingresso dourado com picote lateral, abas Cosméticos/Heróis, resgate com Bilhetes e Bilheteira)
+-- Telas principais integradas ao elenco real do Ryan (29 personagens + Vitrine 3D + Emotes + Poses + Desbloqueio):
+-- 1. Armário / Minha Coleção [M] (grade rolável 4 colunas, vitrine 3D, abas VISUAIS / EMOTES / POSES)
+-- 2. Loja & Bilheteira [T] (ingresso perfurado, abas COSMÉTICOS / HERÓIS / EMOTES & POSES, Bilhetes + Robux)
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,8 +20,46 @@ local function corRaridade(r: string): Color3
 	return Tema.Cores.ComumVerde
 end
 
--- Emblema estilizado Art Déco representando um personagem (sem imagens quebradas ou emojis!)
-local function criarRetratoPersonagem(parent: Instance, corFundo: Color3, corAcento: Color3, sigla: string, grande: boolean?)
+-- Encaixa o modelo 3D real da pasta ReplicatedStorage.Vitrine (do Ryan) num ViewportFrame se existir!
+local function tentarModelo3D(parent: Instance, personagemId: string, rosto: boolean): boolean
+	local vitrine = ReplicatedStorage:FindFirstChild("Vitrine")
+	local modelo = vitrine and vitrine:FindFirstChild(personagemId)
+	if not modelo or not modelo:IsA("Model") then
+		return false
+	end
+	local vp = Instance.new("ViewportFrame")
+	vp.Size = UDim2.fromScale(1, 1)
+	vp.BackgroundTransparency = 1
+	vp.Ambient = Color3.fromRGB(205, 200, 195)
+	vp.LightColor = Color3.fromRGB(255, 240, 215)
+	vp.LightDirection = Vector3.new(-0.5, -1, 0.5)
+	vp.ZIndex = 4
+	vp.Parent = parent
+
+	local copia = modelo:Clone()
+	copia.Parent = vp
+	local cam = Instance.new("Camera")
+	cam.FieldOfView = 30
+	cam.Parent = vp
+	vp.CurrentCamera = cam
+
+	local cf, tam = copia:GetBoundingBox()
+	local centro = cf.Position
+	local altura = tam.Y
+	if rosto then
+		local head = copia:FindFirstChild("Head") :: BasePart?
+		if head then
+			centro = head.Position - Vector3.new(0, head.Size.Y * 0.55, 0)
+			altura = head.Size.Y * 3.1
+		end
+	end
+	local dist = (altura / 2) / math.tan(math.rad(cam.FieldOfView / 2)) * 1.18
+	cam.CFrame = CFrame.lookAt(centro + Vector3.new(0, 0, -dist), centro)
+	return true
+end
+
+-- Retrato híbrido: usa o modelo 3D real do Ryan quando disponível, ou silhueta Art Déco estilizada como fallback!
+local function criarRetratoPersonagem(parent: Instance, corFundo: Color3, corAcento: Color3, sigla: string, grande: boolean?, personagemId: string?)
 	local bg = Instance.new("Frame")
 	bg.Size = UDim2.fromScale(1, 1)
 	bg.BackgroundColor3 = corFundo
@@ -37,7 +75,6 @@ local function criarRetratoPersonagem(parent: Instance, corFundo: Color3, corAce
 	})
 	grad.Parent = bg
 
-	-- Raios geométricos sutis no fundo do retrato
 	for r = 1, 3 do
 		local ray = Instance.new("Frame")
 		ray.Size = UDim2.new(0.14, 0, 1.5, 0)
@@ -50,59 +87,58 @@ local function criarRetratoPersonagem(parent: Instance, corFundo: Color3, corAce
 		ray.Parent = bg
 	end
 
-	-- Silhueta heróica geométrica (ombros + elmo + núcleo brilhante)
-	local scale = if grande then 0.82 else 0.72
-	local hero = Instance.new("Frame")
-	hero.Size = UDim2.fromScale(0.62 * scale, 0.72 * scale)
-	hero.Position = UDim2.fromScale(0.5, if grande then 0.43 else 0.52)
-	hero.AnchorPoint = Vector2.new(0.5, 0.5)
-	hero.BackgroundTransparency = 1
-	hero.Parent = bg
+	local tem3D = if personagemId then tentarModelo3D(bg, personagemId, not grande) else false
 
-	-- Cabeça/Elmo
-	local head = Instance.new("Frame")
-	head.Size = UDim2.fromScale(0.42, 0.34)
-	head.Position = UDim2.fromScale(0.5, 0.24)
-	head.AnchorPoint = Vector2.new(0.5, 0.5)
-	head.BackgroundColor3 = corFundo:Lerp(corAcento, 0.45)
-	head.BorderSizePixel = 0
-	head.Parent = hero
-	local hs = Instance.new("UIStroke")
-	hs.Color = corAcento
-	hs.Thickness = if grande then 2 else 1.2
-	hs.Parent = head
+	if not tem3D then
+		local scale = if grande then 0.82 else 0.72
+		local hero = Instance.new("Frame")
+		hero.Size = UDim2.fromScale(0.62 * scale, 0.72 * scale)
+		hero.Position = UDim2.fromScale(0.5, if grande then 0.43 else 0.52)
+		hero.AnchorPoint = Vector2.new(0.5, 0.5)
+		hero.BackgroundTransparency = 1
+		hero.Parent = bg
 
-	-- Visor luminoso
-	local visor = Instance.new("Frame")
-	visor.Size = UDim2.fromScale(0.68, 0.22)
-	visor.Position = UDim2.fromScale(0.5, 0.48)
-	visor.AnchorPoint = Vector2.new(0.5, 0.5)
-	visor.BackgroundColor3 = corAcento
-	visor.BorderSizePixel = 0
-	visor.Parent = head
+		local head = Instance.new("Frame")
+		head.Size = UDim2.fromScale(0.42, 0.34)
+		head.Position = UDim2.fromScale(0.5, 0.24)
+		head.AnchorPoint = Vector2.new(0.5, 0.5)
+		head.BackgroundColor3 = corFundo:Lerp(corAcento, 0.45)
+		head.BorderSizePixel = 0
+		head.Parent = hero
+		local hs = Instance.new("UIStroke")
+		hs.Color = corAcento
+		hs.Thickness = if grande then 2 else 1.2
+		hs.Parent = head
 
-	-- Torso blindado
-	local torso = Instance.new("Frame")
-	torso.Size = UDim2.fromScale(0.76, 0.52)
-	torso.Position = UDim2.fromScale(0.5, 0.68)
-	torso.AnchorPoint = Vector2.new(0.5, 0.5)
-	torso.BackgroundColor3 = corFundo:Lerp(Color3.fromRGB(24, 30, 28), 0.35)
-	torso.BorderSizePixel = 0
-	torso.Parent = hero
-	local ts = Instance.new("UIStroke")
-	ts.Color = Tema.Cores.OuroMedio
-	ts.Thickness = if grande then 2 else 1.2
-	ts.Parent = torso
+		local visor = Instance.new("Frame")
+		visor.Size = UDim2.fromScale(0.68, 0.22)
+		visor.Position = UDim2.fromScale(0.5, 0.48)
+		visor.AnchorPoint = Vector2.new(0.5, 0.5)
+		visor.BackgroundColor3 = corAcento
+		visor.BorderSizePixel = 0
+		visor.Parent = head
 
-	-- Núcleo peitoral em losango
-	local core = Instance.new("Frame")
-	core.Size = UDim2.fromOffset(if grande then 26 else 12, if grande then 26 else 12)
-	core.Position = UDim2.fromScale(0.5, 0.36)
-	core.AnchorPoint = Vector2.new(0.5, 0.5)
-	core.Rotation = 45
-	core.BackgroundColor3 = corAcento
-	core.BorderSizePixel = 0
-	core.Parent = torso
+		local torso = Instance.new("Frame")
+		torso.Size = UDim2.fromScale(0.76, 0.52)
+		torso.Position = UDim2.fromScale(0.5, 0.68)
+		torso.AnchorPoint = Vector2.new(0.5, 0.5)
+		torso.BackgroundColor3 = corFundo:Lerp(Color3.fromRGB(24, 30, 28), 0.35)
+		torso.BorderSizePixel = 0
+		torso.Parent = hero
+		local ts = Instance.new("UIStroke")
+		ts.Color = Tema.Cores.OuroMedio
+		ts.Thickness = if grande then 2 else 1.2
+		ts.Parent = torso
+
+		local core = Instance.new("Frame")
+		core.Size = UDim2.fromOffset(if grande then 24 else 12, if grande then 24 else 12)
+		core.Position = UDim2.fromScale(0.5, 0.36)
+		core.AnchorPoint = Vector2.new(0.5, 0.5)
+		core.Rotation = 45
+		core.BackgroundColor3 = corAcento
+		core.BorderSizePixel = 0
+		core.Parent = torso
+	end
 
 	if grande and sigla ~= "" then
 		local mark = Instance.new("TextLabel")
@@ -124,8 +160,15 @@ local function criarRetratoPersonagem(parent: Instance, corFundo: Color3, corAce
 	end
 end
 
+local function personagemDesbloqueado(player: Player, char: Dados.PersonagemInfo): boolean
+	if not char.BloqueadoPadrao then
+		return true
+	end
+	return player:GetAttribute("Possui_heroi_" .. char.Id) == true
+end
+
 -- =====================================================================
--- 1. MINHA COLEÇÃO / ARMÁRIO [M] (Fiel à ref. 12: 2x4 cards + vitrine direita + skins!)
+-- 1. MINHA COLEÇÃO / ARMÁRIO [M] (29 personagens reais + Visuais / Emotes / Poses!)
 -- =====================================================================
 function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), abrirLoja: () -> ()): Frame
 	local backdrop, panel, content = Tema.criarMolduraModal(parent, {
@@ -136,7 +179,8 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 		AoFechar = aoFechar,
 	})
 
-	-- Cartucho superior esquerdo ("Armário | 07") e superior direito ("SUA COLEÇÃO 8/17")
+	local player = Players.LocalPlayer
+
 	local lockerPill = Instance.new("Frame")
 	lockerPill.Size = UDim2.fromOffset(142, 32)
 	lockerPill.Position = UDim2.fromOffset(22, 16)
@@ -175,7 +219,7 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 	prLbl.Size = UDim2.new(1, -14, 0, 15)
 	prLbl.Position = UDim2.fromOffset(7, 2)
 	prLbl.BackgroundTransparency = 1
-	prLbl.Text = "SUA COLEÇÃO"
+	prLbl.Text = "ELENCO LIBERADO"
 	prLbl.Font = Tema.Fontes.Titulo
 	prLbl.TextSize = 9
 	prLbl.TextColor3 = Tema.Cores.OuroTextoSuave
@@ -184,25 +228,25 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 	prLbl.Parent = progBox
 
 	local prTrack = Instance.new("Frame")
-	prTrack.Size = UDim2.fromOffset(124, 7)
+	prTrack.Size = UDim2.fromOffset(120, 7)
 	prTrack.Position = UDim2.fromOffset(7, 22)
 	prTrack.BackgroundColor3 = Color3.fromRGB(30, 38, 34)
 	prTrack.BorderSizePixel = 0
 	prTrack.ZIndex = 27
 	prTrack.Parent = progBox
 	local prFill = Instance.new("Frame")
-	prFill.Size = UDim2.fromScale(0.47, 1)
-	prFill.BackgroundColor3 = Tema.Cores.OuroClaro
+	prFill.Size = UDim2.fromScale(0.79, 1)
+	prFill.BackgroundColor3 = Tema.Cores.EsmeraldaVivo
 	prFill.BorderSizePixel = 0
 	prFill.ZIndex = 28
 	prFill.Parent = prTrack
 
 	local prCount = Instance.new("TextLabel")
-	prCount.Size = UDim2.fromOffset(54, 18)
+	prCount.Size = UDim2.fromOffset(58, 18)
 	prCount.Position = UDim2.new(1, -6, 0, 15)
 	prCount.AnchorPoint = Vector2.new(1, 0)
 	prCount.BackgroundTransparency = 1
-	prCount.Text = "8/17"
+	prCount.Text = "23/29"
 	prCount.Font = Tema.Fontes.Titulo
 	prCount.TextSize = 13
 	prCount.TextColor3 = Tema.Cores.TextoPrincipal
@@ -210,9 +254,8 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 	prCount.ZIndex = 27
 	prCount.Parent = progBox
 
-	-- === COLUNA ESQUERDA: GRADE 2x4 DE PERSONAGENS + ABAS INFERIORES ===
 	local leftCol = Instance.new("Frame")
-	leftCol.Size = UDim2.new(0.49, 0, 1, -8)
+	leftCol.Size = UDim2.new(0.495, 0, 1, -8)
 	leftCol.Position = UDim2.fromOffset(0, 8)
 	leftCol.BackgroundTransparency = 1
 	leftCol.Parent = content
@@ -220,79 +263,52 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 	local leftTitle = Instance.new("TextLabel")
 	leftTitle.Size = UDim2.new(1, 0, 0, 20)
 	leftTitle.BackgroundTransparency = 1
-	leftTitle.Text = "PERSONAGENS"
+	leftTitle.Text = string.format("PERSONAGENS (%d NO ELENCO)", #Dados.Personagens)
 	leftTitle.Font = Tema.Fontes.Display
 	leftTitle.TextSize = 17
 	leftTitle.TextColor3 = Tema.Cores.OuroTextoSuave
 	leftTitle.Parent = leftCol
 
-	local gridHost = Instance.new("Frame")
-	gridHost.Size = UDim2.new(1, 0, 0, 354)
+	-- Grade rolável 4 colunas para comportar todos os 29 personagens do Ryan sem cortes!
+	local gridHost = Instance.new("ScrollingFrame")
+	gridHost.Size = UDim2.new(1, 0, 0, 348)
 	gridHost.Position = UDim2.fromOffset(0, 24)
 	gridHost.BackgroundTransparency = 1
+	gridHost.BorderSizePixel = 0
+	gridHost.ScrollBarThickness = 4
+	gridHost.ScrollBarImageColor3 = Tema.Cores.OuroMedio
+	gridHost.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	gridHost.CanvasSize = UDim2.new(0, 0, 0, 0)
 	gridHost.Parent = leftCol
 
+	local gPad = Instance.new("UIPadding")
+	gPad.PaddingTop = UDim.new(0, 3)
+	gPad.PaddingBottom = UDim.new(0, 8)
+	gPad.PaddingLeft = UDim.new(0, 2)
+	gPad.PaddingRight = UDim.new(0, 8)
+	gPad.Parent = gridHost
+
 	local grid = Instance.new("UIGridLayout")
-	grid.CellSize = UDim2.fromOffset(96, 162)
-	grid.CellPadding = UDim2.fromOffset(9, 10)
+	grid.CellSize = UDim2.fromOffset(96, 152)
+	grid.CellPadding = UDim2.fromOffset(8, 10)
 	grid.FillDirectionMaxCells = 4
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = gridHost
 
-	-- Abas inferiores da coluna esquerda: EMOTES | POSES | VISUAIS
+	-- Abas inferiores interativas: EMOTES | POSES | VISUAIS
 	local catBar = Instance.new("Frame")
 	catBar.Size = UDim2.new(1, 0, 0, 56)
 	catBar.Position = UDim2.new(0, 0, 1, -56)
 	catBar.BackgroundTransparency = 1
 	catBar.Parent = leftCol
 
-	local cats = {
-		{ Nome = "EMOTES", Sub = "EM BREVE", Ativo = false },
-		{ Nome = "POSES", Sub = "EM BREVE", Ativo = false },
-		{ Nome = "VISUAIS", Sub = "SKINS & CORES", Ativo = true },
-	}
-	for i, c in ipairs(cats) do
-		local cb = Instance.new("Frame")
-		cb.Size = UDim2.fromOffset(136, 52)
-		cb.Position = UDim2.fromOffset((i - 1) * 145, 0)
-		cb.BackgroundColor3 = if c.Ativo then Color3.fromRGB(28, 36, 26) else Tema.Cores.FundoProfundo
-		cb.BorderSizePixel = 0
-		cb.Parent = catBar
-		local cs = Instance.new("UIStroke")
-		cs.Color = if c.Ativo then Tema.Cores.OuroClaro else Tema.Cores.OuroLinha
-		cs.Thickness = if c.Ativo then 1.8 else 1
-		cs.Parent = cb
-
-		local ct = Instance.new("TextLabel")
-		ct.Size = UDim2.new(1, 0, 0, 24)
-		ct.Position = UDim2.fromOffset(0, 8)
-		ct.BackgroundTransparency = 1
-		ct.Text = c.Nome
-		ct.Font = Tema.Fontes.Display
-		ct.TextSize = 20
-		ct.TextColor3 = if c.Ativo then Tema.Cores.OuroClaro else Tema.Cores.TextoApagado
-		ct.Parent = cb
-
-		local csub = Instance.new("TextLabel")
-		csub.Size = UDim2.new(1, 0, 0, 14)
-		csub.Position = UDim2.fromOffset(0, 32)
-		csub.BackgroundTransparency = 1
-		csub.Text = c.Sub
-		csub.Font = Tema.Fontes.Titulo
-		csub.TextSize = 9
-		csub.TextColor3 = if c.Ativo then Tema.Cores.OuroTextoSuave else Tema.Cores.TextoApagado
-		csub.Parent = cb
-	end
-
-	-- Linha divisória vertical dourada
 	local vDiv = Instance.new("Frame")
 	vDiv.Size = UDim2.new(0, 1, 1, -24)
-	vDiv.Position = UDim2.new(0.505, 0, 0, 16)
+	vDiv.Position = UDim2.new(0.508, 0, 0, 16)
 	vDiv.BackgroundColor3 = Tema.Cores.OuroLinha
 	vDiv.BorderSizePixel = 0
 	vDiv.Parent = content
 
-	-- === COLUNA DIREITA: VITRINE DO PERSONAGEM + CARDS DE SKINS ===
 	local rightCol = Instance.new("Frame")
 	rightCol.Size = UDim2.new(0.47, 0, 1, -8)
 	rightCol.Position = UDim2.new(0.525, 0, 0, 8)
@@ -329,11 +345,11 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 	stageName.Size = UDim2.new(1, -20, 0, 34)
 	stageName.Position = UDim2.new(0, 10, 1, -56)
 	stageName.BackgroundTransparency = 1
-	stageName.Text = "SOBERANO DO JUÍZO"
+	stageName.Text = "SOBERANO DE FERRO"
 	stageName.Font = Tema.Fontes.Display
 	stageName.TextSize = 32
 	stageName.TextColor3 = Tema.Cores.TextoPrincipal
-	stageName.ZIndex = 5
+	stageName.ZIndex = 6
 	stageName.Parent = stage
 
 	local stageSub = Instance.new("TextLabel")
@@ -344,34 +360,253 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 	stageSub.Font = Tema.Fontes.Subtitulo
 	stageSub.TextSize = 12
 	stageSub.TextColor3 = Tema.Cores.EsmeraldaBrilho
-	stageSub.ZIndex = 5
+	stageSub.ZIndex = 6
 	stageSub.Parent = stage
 
-	local skinsHeader = Instance.new("TextLabel")
-	skinsHeader.Size = UDim2.new(1, 0, 0, 20)
-	skinsHeader.Position = UDim2.fromOffset(0, 298)
-	skinsHeader.BackgroundTransparency = 1
-	skinsHeader.Text = "VISUAIS DISPONÍVEIS"
-	skinsHeader.Font = Tema.Fontes.Display
-	skinsHeader.TextSize = 16
-	skinsHeader.TextColor3 = Tema.Cores.OuroTextoSuave
-	skinsHeader.Parent = rightCol
+	local stripHeader = Instance.new("TextLabel")
+	stripHeader.Size = UDim2.new(1, 0, 0, 20)
+	stripHeader.Position = UDim2.fromOffset(0, 298)
+	stripHeader.BackgroundTransparency = 1
+	stripHeader.Text = "VISUAIS DISPONÍVEIS"
+	stripHeader.Font = Tema.Fontes.Display
+	stripHeader.TextSize = 16
+	stripHeader.TextColor3 = Tema.Cores.OuroTextoSuave
+	stripHeader.Parent = rightCol
 
-	local skinsBox = Instance.new("Frame")
-	skinsBox.Size = UDim2.new(1, 0, 0, 118)
-	skinsBox.Position = UDim2.fromOffset(0, 322)
-	skinsBox.BackgroundColor3 = Tema.Cores.FundoProfundo
-	skinsBox.BorderSizePixel = 0
-	skinsBox.Parent = rightCol
+	local stripBox = Instance.new("ScrollingFrame")
+	stripBox.Size = UDim2.new(1, 0, 0, 118)
+	stripBox.Position = UDim2.fromOffset(0, 322)
+	stripBox.BackgroundColor3 = Tema.Cores.FundoProfundo
+	stripBox.BorderSizePixel = 0
+	stripBox.ScrollBarThickness = 4
+	stripBox.ScrollBarImageColor3 = Tema.Cores.OuroMedio
+	stripBox.ScrollingDirection = Enum.ScrollingDirection.X
+	stripBox.AutomaticCanvasSize = Enum.AutomaticSize.X
+	stripBox.CanvasSize = UDim2.new(0, 0, 0, 0)
+	stripBox.Parent = rightCol
 	local skBSt = Instance.new("UIStroke")
 	skBSt.Color = Tema.Cores.OuroLinha
 	skBSt.Thickness = 1
-	skBSt.Parent = skinsBox
+	skBSt.Parent = stripBox
 
+	local abaDireita: "Visuais" | "Emotes" | "Poses" = "Visuais"
+	local charAtual: Dados.PersonagemInfo = Dados.Personagens[1]
 	local equipadaPorChar: { [string]: string } = {}
-	local charCards: { [string]: { st: UIStroke } } = {}
+	local emoteEquipado = Dados.Emotes[1].Id
+	local poseEquipada = Dados.Poses[1].Id
+	local charCards: { [string]: { st: UIStroke, lockOverlay: Frame } } = {}
+	local catRefs: { [string]: { btn: TextButton, st: UIStroke, lbl: TextLabel, sub: TextLabel } } = {}
+
+	local function atualizarProgresso()
+		local liberados = 0
+		for _, ch in ipairs(Dados.Personagens) do
+			local ok = personagemDesbloqueado(player, ch)
+			if ok then liberados += 1 end
+			local ref = charCards[ch.Id]
+			if ref then
+				ref.lockOverlay.Visible = not ok
+			end
+		end
+		prCount.Text = string.format("%d/%d", liberados, #Dados.Personagens)
+		prFill.Size = UDim2.fromScale(liberados / math.max(1, #Dados.Personagens), 1)
+	end
+
+	local function renderFaixaInferior()
+		for _, c in ipairs(stripBox:GetChildren()) do
+			if c:IsA("TextButton") then c:Destroy() end
+		end
+
+		for id, ref in pairs(catRefs) do
+			local on = (id == abaDireita)
+			ref.btn.BackgroundColor3 = if on then Color3.fromRGB(24, 38, 28) else Tema.Cores.FundoProfundo
+			ref.st.Color = if on then Tema.Cores.OuroClaro else Tema.Cores.OuroLinha
+			ref.st.Thickness = if on then 1.8 else 1
+			ref.lbl.TextColor3 = if on then Tema.Cores.OuroClaro else Tema.Cores.TextoSecundario
+		end
+
+		local cardW = 128
+		if abaDireita == "Visuais" then
+			stripHeader.Text = "VISUAIS • " .. charAtual.Nome
+			local eqId = equipadaPorChar[charAtual.Id] or charAtual.Skins[1].Id
+			for sIdx, sk in ipairs(charAtual.Skins) do
+				local liberada = sk.Desbloqueada or player:GetAttribute("Possui_" .. sk.Id) == true
+				local isEq = (sk.Id == eqId)
+				local btn = Instance.new("TextButton")
+				btn.Size = UDim2.fromOffset(cardW, 96)
+				btn.Position = UDim2.fromOffset(10 + (sIdx - 1) * (cardW + 10), 11)
+				btn.BackgroundColor3 = if isEq then Color3.fromRGB(16, 40, 28) else Tema.Cores.FundoCard
+				btn.BorderSizePixel = 0
+				btn.Text = ""
+				btn.Parent = stripBox
+				local st = Instance.new("UIStroke")
+				st.Color = if isEq then Tema.Cores.EsmeraldaBrilho else Tema.Cores.OuroLinha
+				st.Thickness = if isEq then 2 else 1
+				st.Parent = btn
+
+				local rar = Instance.new("TextLabel")
+				rar.Size = UDim2.fromOffset(64, 18)
+				rar.Position = UDim2.fromOffset(6, 6)
+				rar.BackgroundColor3 = corRaridade(sk.Raridade)
+				rar.Text = sk.Raridade
+				rar.Font = Tema.Fontes.Titulo
+				rar.TextSize = 10
+				rar.TextColor3 = Tema.Cores.TextoPrincipal
+				rar.Parent = btn
+
+				if not liberada then
+					local lh = Instance.new("Frame")
+					lh.Size = UDim2.fromOffset(20, 20)
+					lh.Position = UDim2.new(1, -26, 0, 6)
+					lh.BackgroundTransparency = 1
+					lh.Parent = btn
+					Tema.criarIconeVetorial(lh, "Cadeado", Tema.Cores.OuroTextoSuave, 16)
+				end
+
+				local nm = Instance.new("TextLabel")
+				nm.Size = UDim2.new(1, -10, 0, 24)
+				nm.Position = UDim2.fromOffset(5, 44)
+				nm.BackgroundTransparency = 1
+				nm.Text = sk.Nome
+				nm.Font = Tema.Fontes.Display
+				nm.TextSize = 15
+				nm.TextTruncate = Enum.TextTruncate.AtEnd
+				nm.TextColor3 = Tema.Cores.TextoPrincipal
+				nm.Parent = btn
+
+				local stLbl = Instance.new("TextLabel")
+				stLbl.Size = UDim2.new(1, -10, 0, 16)
+				stLbl.Position = UDim2.fromOffset(5, 72)
+				stLbl.BackgroundTransparency = 1
+				stLbl.Text = if isEq then "EQUIPADO" elseif liberada then "EQUIPAR" else "VER NA LOJA"
+				stLbl.Font = Tema.Fontes.Titulo
+				stLbl.TextSize = 10
+				stLbl.TextColor3 = if isEq then Tema.Cores.EsmeraldaBrilho else Tema.Cores.OuroMedio
+				stLbl.Parent = btn
+
+				btn.Activated:Connect(function()
+					if liberada then
+						equipadaPorChar[charAtual.Id] = sk.Id
+						stageSub.Text = "Visual equipado • " .. sk.Nome
+						renderFaixaInferior()
+					else
+						abrirLoja()
+					end
+				end)
+			end
+		else
+			local lista = if abaDireita == "Emotes" then Dados.Emotes else Dados.Poses
+			stripHeader.Text = if abaDireita == "Emotes" then "EMOTES DE LOBBY" else "POSES DE VITÓRIA"
+			local eqAtual = if abaDireita == "Emotes" then emoteEquipado else poseEquipada
+			for i, item in ipairs(lista) do
+				local liberado = item.Desbloqueado or player:GetAttribute("Possui_" .. item.Id) == true
+				local isEq = (item.Id == eqAtual)
+				local btn = Instance.new("TextButton")
+				btn.Size = UDim2.fromOffset(142, 96)
+				btn.Position = UDim2.fromOffset(10 + (i - 1) * 152, 11)
+				btn.BackgroundColor3 = if isEq then Color3.fromRGB(16, 40, 28) else Tema.Cores.FundoCard
+				btn.BorderSizePixel = 0
+				btn.Text = ""
+				btn.Parent = stripBox
+				local st = Instance.new("UIStroke")
+				st.Color = if isEq then Tema.Cores.EsmeraldaBrilho else Tema.Cores.OuroLinha
+				st.Thickness = if isEq then 2 else 1
+				st.Parent = btn
+
+				local rar = Instance.new("TextLabel")
+				rar.Size = UDim2.fromOffset(64, 18)
+				rar.Position = UDim2.fromOffset(6, 6)
+				rar.BackgroundColor3 = corRaridade(item.Raridade)
+				rar.Text = item.Raridade
+				rar.Font = Tema.Fontes.Titulo
+				rar.TextSize = 10
+				rar.TextColor3 = Tema.Cores.TextoPrincipal
+				rar.Parent = btn
+
+				local nm = Instance.new("TextLabel")
+				nm.Size = UDim2.new(1, -10, 0, 32)
+				nm.Position = UDim2.fromOffset(5, 34)
+				nm.BackgroundTransparency = 1
+				nm.TextWrapped = true
+				nm.Text = item.Nome
+				nm.Font = Tema.Fontes.Display
+				nm.TextSize = 15
+				nm.TextColor3 = Tema.Cores.TextoPrincipal
+				nm.Parent = btn
+
+				local precoTxt = if isEq then "EQUIPADO"
+					elseif liberado then "CLIQUE P/ EQUIPAR"
+					elseif item.SoRobux > 0 then "EXCLUSIVO R$ " .. tostring(item.SoRobux)
+					else Tema.formatarNumero(item.PrecoBilhetes) .. " BILHETES"
+
+				local stLbl = Instance.new("TextLabel")
+				stLbl.Size = UDim2.new(1, -10, 0, 16)
+				stLbl.Position = UDim2.fromOffset(5, 74)
+				stLbl.BackgroundTransparency = 1
+				stLbl.Text = precoTxt
+				stLbl.Font = Tema.Fontes.Titulo
+				stLbl.TextSize = 9
+				stLbl.TextColor3 = if isEq then Tema.Cores.EsmeraldaBrilho elseif item.SoRobux > 0 then Tema.Cores.OuroClaro else Tema.Cores.OuroMedio
+				stLbl.Parent = btn
+
+				btn.Activated:Connect(function()
+					if liberado then
+						if abaDireita == "Emotes" then emoteEquipado = item.Id else poseEquipada = item.Id end
+						player:SetAttribute("Equipado_" .. abaDireita, item.Id)
+						renderFaixaInferior()
+					else
+						abrirLoja()
+					end
+				end)
+			end
+		end
+	end
+
+	for i, c in ipairs({
+		{ Id = "Emotes", Nome = "EMOTES", Sub = "GESTOS & AURAS" },
+		{ Id = "Poses", Nome = "POSES", Sub = "VITÓRIA & ELENCO" },
+		{ Id = "Visuais", Nome = "VISUAIS", Sub = "SKINS & CORES" },
+	}) do
+		local cb = Instance.new("TextButton")
+		cb.Size = UDim2.fromOffset(136, 52)
+		cb.Position = UDim2.fromOffset((i - 1) * 145, 0)
+		cb.BackgroundColor3 = Tema.Cores.FundoProfundo
+		cb.BorderSizePixel = 0
+		cb.Text = ""
+		cb.Parent = catBar
+		local cs = Instance.new("UIStroke")
+		cs.Color = Tema.Cores.OuroLinha
+		cs.Thickness = 1
+		cs.Parent = cb
+
+		local ct = Instance.new("TextLabel")
+		ct.Size = UDim2.new(1, 0, 0, 24)
+		ct.Position = UDim2.fromOffset(0, 8)
+		ct.BackgroundTransparency = 1
+		ct.Text = c.Nome
+		ct.Font = Tema.Fontes.Display
+		ct.TextSize = 20
+		ct.TextColor3 = Tema.Cores.TextoSecundario
+		ct.Parent = cb
+
+		local csub = Instance.new("TextLabel")
+		csub.Size = UDim2.new(1, 0, 0, 14)
+		csub.Position = UDim2.fromOffset(0, 32)
+		csub.BackgroundTransparency = 1
+		csub.Text = c.Sub
+		csub.Font = Tema.Fontes.Titulo
+		csub.TextSize = 9
+		csub.TextColor3 = Tema.Cores.OuroTextoSuave
+		csub.Parent = cb
+
+		catRefs[c.Id] = { btn = cb, st = cs, lbl = ct, sub = csub }
+		cb.Activated:Connect(function()
+			abaDireita = c.Id :: any
+			renderFaixaInferior()
+		end)
+	end
 
 	local function selecionarPersonagem(char: Dados.PersonagemInfo)
+		charAtual = char
 		for id, ref in pairs(charCards) do
 			local on = (id == char.Id)
 			ref.st.Color = if on then Tema.Cores.OuroClaro else Tema.Cores.OuroLinha
@@ -379,85 +614,23 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 		end
 
 		for _, c in ipairs(stageArt:GetChildren()) do c:Destroy() end
-		criarRetratoPersonagem(stageArt, char.CorFundo, char.CorAcento, char.Funcao .. "  •  HP " .. tostring(char.Vida), true)
+		criarRetratoPersonagem(stageArt, char.CorFundo, char.CorAcento, char.Funcao .. "  •  HP " .. tostring(char.Vida), true, char.Id)
 		stageName.Text = char.Nome
 
-		local eqId = equipadaPorChar[char.Id] or char.Skins[1].Id
-		local nomeEq = char.Skins[1].Nome
-		for _, sk in ipairs(char.Skins) do
-			if sk.Id == eqId then nomeEq = sk.Nome end
-		end
-		stageSub.Text = "Visual equipado • " .. nomeEq
-
-		for _, c in ipairs(skinsBox:GetChildren()) do
-			if c:IsA("TextButton") then c:Destroy() end
-		end
-
-		local cardW = 126
-		for sIdx, sk in ipairs(char.Skins) do
-			local isEq = (sk.Id == eqId)
-			local btn = Instance.new("TextButton")
-			btn.Size = UDim2.fromOffset(cardW, 96)
-			btn.Position = UDim2.fromOffset(10 + (sIdx - 1) * (cardW + 10), 11)
-			btn.BackgroundColor3 = if isEq then Color3.fromRGB(16, 40, 28) else Tema.Cores.FundoCard
-			btn.BorderSizePixel = 0
-			btn.Text = ""
-			btn.Parent = skinsBox
-
-			local st = Instance.new("UIStroke")
-			st.Color = if isEq then Tema.Cores.EsmeraldaBrilho else Tema.Cores.OuroLinha
-			st.Thickness = if isEq then 2 else 1
-			st.Parent = btn
-
-			local rar = Instance.new("TextLabel")
-			rar.Size = UDim2.fromOffset(64, 18)
-			rar.Position = UDim2.fromOffset(6, 6)
-			rar.BackgroundColor3 = corRaridade(sk.Raridade)
-			rar.Text = sk.Raridade
-			rar.Font = Tema.Fontes.Titulo
-			rar.TextSize = 10
-			rar.TextColor3 = Tema.Cores.TextoPrincipal
-			rar.Parent = btn
-
-			if not sk.Desbloqueada then
-				local lockHost = Instance.new("Frame")
-				lockHost.Size = UDim2.fromOffset(22, 22)
-				lockHost.Position = UDim2.new(1, -28, 0, 6)
-				lockHost.BackgroundTransparency = 1
-				lockHost.Parent = btn
-				Tema.criarIconeVetorial(lockHost, "Cadeado", Tema.Cores.OuroTextoSuave, 18)
+		if not personagemDesbloqueado(player, char) then
+			stageSub.Text = "BLOQUEADO • Libere por " .. Tema.formatarNumero(char.PrecoBilhetes) .. " Bilhetes na Loja [T]"
+			stageSub.TextColor3 = Tema.Cores.OuroClaro
+		else
+			local eqId = equipadaPorChar[char.Id] or char.Skins[1].Id
+			local nomeEq = char.Skins[1].Nome
+			for _, sk in ipairs(char.Skins) do
+				if sk.Id == eqId then nomeEq = sk.Nome end
 			end
-
-			local sName = Instance.new("TextLabel")
-			sName.Size = UDim2.new(1, -10, 0, 24)
-			sName.Position = UDim2.fromOffset(5, 44)
-			sName.BackgroundTransparency = 1
-			sName.Text = sk.Nome
-			sName.Font = Tema.Fontes.Display
-			sName.TextSize = 16
-			sName.TextTruncate = Enum.TextTruncate.AtEnd
-			sName.TextColor3 = Tema.Cores.TextoPrincipal
-			sName.Parent = btn
-
-			local sStatus = Instance.new("TextLabel")
-			sStatus.Size = UDim2.new(1, -10, 0, 16)
-			sStatus.Position = UDim2.fromOffset(5, 72)
-			sStatus.BackgroundTransparency = 1
-			sStatus.Text = if isEq then "EQUIPADO" elseif sk.Desbloqueada then "CLIQUE P/ EQUIPAR" else "VER NA LOJA"
-			sStatus.Font = Tema.Fontes.Titulo
-			sStatus.TextSize = 10
-			sStatus.TextColor3 = if isEq then Tema.Cores.EsmeraldaBrilho else Tema.Cores.OuroMedio
-			sStatus.Parent = btn
-
-			btn.Activated:Connect(function()
-				if sk.Desbloqueada then
-					equipadaPorChar[char.Id] = sk.Id
-					selecionarPersonagem(char)
-				elseif sk.NaLoja then
-					abrirLoja()
-				end
-			end)
+			stageSub.Text = "Visual equipado • " .. nomeEq
+			stageSub.TextColor3 = Tema.Cores.EsmeraldaBrilho
 		end
+
+		renderFaixaInferior()
 	end
 
 	for idx, char in ipairs(Dados.Personagens) do
@@ -475,60 +648,69 @@ function PaineisColecaoLoja.criarArmario(parent: Instance, aoFechar: () -> (), a
 		st.Parent = card
 
 		local artBox = Instance.new("Frame")
-		artBox.Size = UDim2.new(1, -8, 0, 110)
+		artBox.Size = UDim2.new(1, -8, 0, 96)
 		artBox.Position = UDim2.fromOffset(4, 4)
 		artBox.BorderSizePixel = 0
 		artBox.Parent = card
-		criarRetratoPersonagem(artBox, char.CorFundo, char.CorAcento, char.Funcao, false)
+		criarRetratoPersonagem(artBox, char.CorFundo, char.CorAcento, char.Funcao, false, char.Id)
 
 		if char.EhTirano then
 			local youTag = Instance.new("TextLabel")
-			youTag.Size = UDim2.fromOffset(48, 16)
-			youTag.Position = UDim2.new(1, -4, 0, 4)
+			youTag.Size = UDim2.fromOffset(46, 15)
+			youTag.Position = UDim2.new(1, -3, 0, 3)
 			youTag.AnchorPoint = Vector2.new(1, 0)
 			youTag.BackgroundColor3 = Tema.Cores.OuroMedio
 			youTag.Text = "TIRANO"
 			youTag.Font = Tema.Fontes.Titulo
-			youTag.TextSize = 9
+			youTag.TextSize = 8
 			youTag.TextColor3 = Tema.Cores.FundoProfundo
-			youTag.ZIndex = 5
+			youTag.ZIndex = 6
 			youTag.Parent = artBox
 		end
 
+		-- Sobreposição de cadeado para personagens ainda bloqueados
+		local lockOverlay = Instance.new("Frame")
+		lockOverlay.Size = UDim2.fromScale(1, 1)
+		lockOverlay.BackgroundColor3 = Color3.new(0, 0, 0)
+		lockOverlay.BackgroundTransparency = 0.45
+		lockOverlay.BorderSizePixel = 0
+		lockOverlay.Visible = not personagemDesbloqueado(player, char)
+		lockOverlay.ZIndex = 7
+		lockOverlay.Parent = artBox
+		Tema.criarIconeVetorial(lockOverlay, "Cadeado", Tema.Cores.OuroClaro, 22)
+
 		local nm = Instance.new("TextLabel")
-		nm.Size = UDim2.new(1, -8, 0, 26)
-		nm.Position = UDim2.fromOffset(4, 118)
+		nm.Size = UDim2.new(1, -8, 0, 24)
+		nm.Position = UDim2.fromOffset(4, 104)
 		nm.BackgroundTransparency = 1
 		nm.Text = char.Nome
 		nm.Font = Tema.Fontes.Display
-		nm.TextSize = 14
+		nm.TextSize = 13
 		nm.TextTruncate = Enum.TextTruncate.AtEnd
 		nm.TextColor3 = Tema.Cores.TextoPrincipal
 		nm.Parent = card
 
-		-- Contagem de skins (losango + 1/3)
 		local skLbl = Instance.new("TextLabel")
-		skLbl.Size = UDim2.new(1, -8, 0, 16)
-		skLbl.Position = UDim2.fromOffset(4, 146)
+		skLbl.Size = UDim2.new(1, -8, 0, 14)
+		skLbl.Position = UDim2.fromOffset(4, 130)
 		skLbl.BackgroundTransparency = 1
-		skLbl.Text = string.format("◆  1/%d", #char.Skins)
+		skLbl.Text = char.Funcao
 		skLbl.Font = Tema.Fontes.Titulo
-		skLbl.TextSize = 11
+		skLbl.TextSize = 9
 		skLbl.TextColor3 = char.CorAcento
 		skLbl.Parent = card
 
-		charCards[char.Id] = { st = st }
-		card.Activated:Connect(function()
-			selecionarPersonagem(char)
-		end)
+		charCards[char.Id] = { st = st, lockOverlay = lockOverlay }
+		card.Activated:Connect(function() selecionarPersonagem(char) end)
 	end
 
+	atualizarProgresso()
 	selecionarPersonagem(Dados.Personagens[1])
 	return backdrop
 end
 
 -- =====================================================================
--- 2. LOJA & BILHETEIRA [T] (Estética ingresso dourado com picote lateral, fiel à ref. 13!)
+-- 2. LOJA & BILHETEIRA [T] (3 Abas: COSMÉTICOS | HERÓIS | EMOTES & POSES)
 -- =====================================================================
 function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Frame, () -> ())
 	local backdrop, panel, content = Tema.criarMolduraModal(parent, {
@@ -541,7 +723,6 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 
 	local player = Players.LocalPlayer
 
-	-- Picote perfurado na borda esquerda da janela (assinatura do ingresso de cinema!)
 	for i = 1, 17 do
 		local notch = Instance.new("Frame")
 		notch.Size = UDim2.fromOffset(10, 10)
@@ -555,7 +736,6 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 		nc.Parent = notch
 	end
 
-	-- === TOPO: "AGORA NO BASTIÃO" (esq) | ABAS COSMÉTICOS / HERÓIS (centro) | "SEUS BILHETES" (dir) ===
 	local rotBox = Instance.new("Frame")
 	rotBox.Size = UDim2.fromOffset(172, 46)
 	rotBox.Position = UDim2.fromOffset(0, 6)
@@ -571,7 +751,7 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 	rTop.Size = UDim2.new(1, 0, 0, 18)
 	rTop.Position = UDim2.fromOffset(0, 4)
 	rTop.BackgroundTransparency = 1
-	rTop.Text = "AGORA NO BASTIÃO"
+	rTop.Text = "ROTAÇÃO DO BASTIÃO"
 	rTop.Font = Tema.Fontes.Titulo
 	rTop.TextSize = 10
 	rTop.TextColor3 = Tema.Cores.OuroClaro
@@ -587,7 +767,6 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 	rTime.TextColor3 = Tema.Cores.EsmeraldaBrilho
 	rTime.Parent = rotBox
 
-	-- Saldo de Bilhetes no topo direito
 	local bilBox = Instance.new("Frame")
 	bilBox.Size = UDim2.fromOffset(186, 46)
 	bilBox.Position = UDim2.new(1, 0, 0, 6)
@@ -635,38 +814,13 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 	player:GetAttributeChangedSignal("Bilhetes"):Connect(atualizarSaldo)
 	atualizarSaldo()
 
-	-- Abas centrais: COSMÉTICOS | HERÓIS
-	local abaCos = Instance.new("TextButton")
-	abaCos.Size = UDim2.fromOffset(132, 34)
-	abaCos.Position = UDim2.new(0.5, -138, 0, 16)
-	abaCos.BackgroundColor3 = Tema.Cores.EsmeraldaFundo
-	abaCos.BorderSizePixel = 0
-	abaCos.Text = "COSMÉTICOS"
-	abaCos.Font = Tema.Fontes.Display
-	abaCos.TextSize = 20
-	abaCos.TextColor3 = Tema.Cores.TextoPrincipal
-	abaCos.Parent = content
-	local acSt = Instance.new("UIStroke")
-	acSt.Color = Tema.Cores.OuroClaro
-	acSt.Thickness = 1.5
-	acSt.Parent = abaCos
-
-	local abaHer = Instance.new("TextButton")
-	abaHer.Size = UDim2.fromOffset(132, 34)
-	abaHer.Position = UDim2.new(0.5, 6, 0, 16)
-	abaHer.BackgroundColor3 = Tema.Cores.FundoCard
-	abaHer.BorderSizePixel = 0
-	abaHer.Text = "HERÓIS"
-	abaHer.Font = Tema.Fontes.Display
-	abaHer.TextSize = 20
-	abaHer.TextColor3 = Tema.Cores.TextoSecundario
-	abaHer.Parent = content
-	local ahSt = Instance.new("UIStroke")
-	ahSt.Color = Tema.Cores.OuroLinha
-	ahSt.Thickness = 1
-	ahSt.Parent = abaHer
-
-	-- Área principal de itens à esquerda + Bilheteira fixa à direita
+	-- 3 Abas centrais: COSMÉTICOS | HERÓIS | EMOTES & POSES
+	local abasCfg = {
+		{ Id = "Cosmeticos", Nome = "COSMÉTICOS", X = -224, W = 136 },
+		{ Id = "Herois", Nome = "HERÓIS", X = -78, W = 128 },
+		{ Id = "EmotesPoses", Nome = "EMOTES & POSES", X = 60, W = 160 },
+	}
+	local abaBtns: { [string]: { btn: TextButton, st: UIStroke } } = {}
 	local itemsHost = Instance.new("Frame")
 	itemsHost.Size = UDim2.new(0, 672, 1, -68)
 	itemsHost.Position = UDim2.fromOffset(0, 64)
@@ -674,27 +828,24 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 	itemsHost.Parent = content
 
 	local comprados: { [string]: boolean } = {}
-	local eventoCompra = ReplicatedStorage:FindFirstChild("LobbyEstado") and ReplicatedStorage.LobbyEstado:FindFirstChild("ComprarItem")
 
-	local function renderCatalogo(aba: "Cosmeticos" | "Herois")
+	local function renderCatalogo(aba: string)
 		for _, c in ipairs(itemsHost:GetChildren()) do c:Destroy() end
+		for id, ref in pairs(abaBtns) do
+			local on = (id == aba)
+			ref.btn.BackgroundColor3 = if on then Tema.Cores.EsmeraldaFundo else Tema.Cores.FundoCard
+			ref.st.Color = if on then Tema.Cores.OuroClaro else Tema.Cores.OuroLinha
+			ref.btn.TextColor3 = if on then Tema.Cores.TextoPrincipal else Tema.Cores.TextoSecundario
+		end
 
-		local ehCos = (aba == "Cosmeticos")
-		abaCos.BackgroundColor3 = if ehCos then Tema.Cores.EsmeraldaFundo else Tema.Cores.FundoCard
-		acSt.Color = if ehCos then Tema.Cores.OuroClaro else Tema.Cores.OuroLinha
-		abaCos.TextColor3 = if ehCos then Tema.Cores.TextoPrincipal else Tema.Cores.TextoSecundario
+		local lista = if aba == "Cosmeticos" then Dados.ItensLoja.Cosmeticos
+			elseif aba == "Herois" then Dados.ItensLoja.Herois
+			else Dados.ItensLoja.EmotesPoses
 
-		abaHer.BackgroundColor3 = if not ehCos then Tema.Cores.EsmeraldaFundo else Tema.Cores.FundoCard
-		ahSt.Color = if not ehCos then Tema.Cores.OuroClaro else Tema.Cores.OuroLinha
-		abaHer.TextColor3 = if not ehCos then Tema.Cores.TextoPrincipal else Tema.Cores.TextoSecundario
-
-		local lista = if ehCos then Dados.ItensLoja.Cosmeticos else Dados.ItensLoja.Herois
-
-		-- 2 cards grandes em destaque à esquerda (exato layout da ref. 13!)
 		for i, item in ipairs(lista) do
 			local card = Instance.new("Frame")
-			card.Size = UDim2.fromOffset(196, 386)
-			card.Position = UDim2.fromOffset((i - 1) * 208, 0)
+			card.Size = UDim2.fromOffset(214, 386)
+			card.Position = UDim2.fromOffset((i - 1) * 224, 0)
 			card.BackgroundColor3 = Tema.Cores.FundoProfundo
 			card.BorderSizePixel = 0
 			card.Parent = itemsHost
@@ -718,7 +869,7 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 			art.Position = UDim2.fromOffset(7, 30)
 			art.BorderSizePixel = 0
 			art.Parent = card
-			criarRetratoPersonagem(art, item.CorFundo, item.CorAcento, "", true)
+			criarRetratoPersonagem(art, item.CorFundo, item.CorAcento, "", true, (item :: any).PersonagemId)
 
 			local rar = Instance.new("TextLabel")
 			rar.Size = UDim2.fromOffset(58, 20)
@@ -738,7 +889,7 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 			nome.BackgroundTransparency = 1
 			nome.Text = item.Nome
 			nome.Font = Tema.Fontes.Display
-			nome.TextSize = 24
+			nome.TextSize = 23
 			nome.TextColor3 = Tema.Cores.TextoPrincipal
 			nome.Parent = card
 
@@ -752,16 +903,17 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 			tipo.TextColor3 = Tema.Cores.OuroTextoSuave
 			tipo.Parent = card
 
-			local jaTem = comprados[item.Id] == true
+			local jaTem = comprados[item.Id] == true or player:GetAttribute("Possui_" .. item.Id) == true
+			local soRobux = (item.SoRobux or 0) > 0
 			local buyBtn = Instance.new("TextButton")
 			buyBtn.Size = UDim2.new(1, -16, 0, 72)
 			buyBtn.Position = UDim2.new(0, 8, 1, -80)
-			buyBtn.BackgroundColor3 = if jaTem then Tema.Cores.EsmeraldaEscuro else Tema.Cores.FundoCard
+			buyBtn.BackgroundColor3 = if jaTem then Tema.Cores.EsmeraldaEscuro elseif soRobux then Color3.fromRGB(36, 28, 14) else Tema.Cores.FundoCard
 			buyBtn.BorderSizePixel = 0
 			buyBtn.Text = ""
 			buyBtn.Parent = card
 			local bs = Instance.new("UIStroke")
-			bs.Color = if jaTem then Tema.Cores.EsmeraldaBrilho else Tema.Cores.OuroMedio
+			bs.Color = if jaTem then Tema.Cores.EsmeraldaBrilho elseif soRobux then Tema.Cores.OuroClaro else Tema.Cores.OuroMedio
 			bs.Thickness = 1.5
 			bs.Parent = buyBtn
 
@@ -769,7 +921,7 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 			priceLbl.Size = UDim2.new(1, 0, 0, 34)
 			priceLbl.Position = UDim2.fromOffset(0, 10)
 			priceLbl.BackgroundTransparency = 1
-			priceLbl.Text = if jaTem then "ADQUIRIDO" else Tema.formatarNumero(item.Preco)
+			priceLbl.Text = if jaTem then "ADQUIRIDO" elseif soRobux then "R$ " .. tostring(item.SoRobux) else Tema.formatarNumero(item.Preco)
 			priceLbl.Font = Tema.Fontes.Display
 			priceLbl.TextSize = 28
 			priceLbl.TextColor3 = if jaTem then Tema.Cores.EsmeraldaBrilho else Tema.Cores.OuroClaro
@@ -779,21 +931,29 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 			hintLbl.Size = UDim2.new(1, 0, 0, 16)
 			hintLbl.Position = UDim2.fromOffset(0, 48)
 			hintLbl.BackgroundTransparency = 1
-			hintLbl.Text = if jaTem then "EQUIPÁVEL NO ARMÁRIO" else "CLIQUE PARA RESGATAR"
+			hintLbl.Text = if jaTem then "LIBERADO NO ARMÁRIO" elseif soRobux then "EXCLUSIVO ROBUX (DEV PRODUCT)" else "CLIQUE PARA RESGATAR"
 			hintLbl.Font = Tema.Fontes.Titulo
-			hintLbl.TextSize = 10
+			hintLbl.TextSize = 9
 			hintLbl.TextColor3 = Tema.Cores.OuroTextoSuave
 			hintLbl.Parent = buyBtn
 
 			buyBtn.Activated:Connect(function()
-				if comprados[item.Id] then return end
+				if jaTem then return end
+				if soRobux then
+					hintLbl.Text = "PRODUTO ROBUX EM CONFIGURAÇÃO"
+					hintLbl.TextColor3 = Tema.Cores.OuroClaro
+					return
+				end
 				local saldo = (player:GetAttribute("Bilhetes") :: number?) or 0
 				if saldo >= item.Preco then
 					comprados[item.Id] = true
-					if eventoCompra and eventoCompra:IsA("RemoteEvent") then
-						eventoCompra:FireServer(item.Id, item.Preco)
+					local estado = ReplicatedStorage:FindFirstChild("LobbyEstado")
+					local ev = estado and estado:FindFirstChild("ComprarItem")
+					if ev and ev:IsA("RemoteEvent") then
+						ev:FireServer(item.Id)
 					else
 						player:SetAttribute("Bilhetes", saldo - item.Preco)
+						player:SetAttribute("Possui_" .. item.Id, true)
 					end
 					renderCatalogo(aba)
 				else
@@ -802,62 +962,28 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 				end
 			end)
 		end
-
-		-- 4 cards "EM BREVE" em grade 2x2 no centro-direito (igual ref. 13!)
-		local soonItems = {
-			{ Titulo = "EMOTE", Cor = Color3.fromRGB(36, 22, 54) },
-			{ Titulo = "POSTURA DE VITÓRIA", Cor = Color3.fromRGB(48, 38, 18) },
-			{ Titulo = "AURA ESMERALDA", Cor = Color3.fromRGB(16, 46, 30) },
-			{ Titulo = "CAPA DO TRONO", Cor = Color3.fromRGB(46, 20, 26) },
-		}
-		for sIdx, s in ipairs(soonItems) do
-			local col = (sIdx - 1) % 2
-			local row = math.floor((sIdx - 1) / 2)
-			local sc = Instance.new("Frame")
-			sc.Size = UDim2.fromOffset(122, 187)
-			sc.Position = UDim2.fromOffset(420 + col * 130, row * 199)
-			sc.BackgroundColor3 = s.Cor
-			sc.BorderSizePixel = 0
-			sc.Parent = itemsHost
-			local scs = Instance.new("UIStroke")
-			scs.Color = Tema.Cores.OuroLinha
-			scs.Thickness = 1.5
-			scs.Parent = sc
-
-			local q = Instance.new("TextLabel")
-			q.Size = UDim2.new(1, 0, 0, 96)
-			q.Position = UDim2.fromOffset(0, 20)
-			q.BackgroundTransparency = 1
-			q.Text = "?"
-			q.Font = Tema.Fontes.Display
-			q.TextSize = 72
-			q.TextColor3 = Tema.Cores.OuroClaro
-			q.TextTransparency = 0.25
-			q.Parent = sc
-
-			local stt = Instance.new("TextLabel")
-			stt.Size = UDim2.new(1, -8, 0, 24)
-			stt.Position = UDim2.new(0, 4, 1, -48)
-			stt.BackgroundTransparency = 1
-			stt.Text = s.Titulo
-			stt.Font = Tema.Fontes.Display
-			stt.TextSize = 15
-			stt.TextColor3 = Tema.Cores.TextoPrincipal
-			stt.Parent = sc
-
-			local emb = Instance.new("TextLabel")
-			emb.Size = UDim2.new(1, -8, 0, 16)
-			emb.Position = UDim2.new(0, 4, 1, -24)
-			emb.BackgroundTransparency = 1
-			emb.Text = "◆  EM BREVE  ◆"
-			emb.Font = Tema.Fontes.Titulo
-			emb.TextSize = 9
-			emb.TextColor3 = Tema.Cores.OuroMedio
-			emb.Parent = sc
-		end
 	end
 
-	-- === PAINEL LATERAL DIREITO: BILHETEIRA (4 pacotes de Bilhetes, igual ref. 13!) ===
+	for _, ac in ipairs(abasCfg) do
+		local b = Instance.new("TextButton")
+		b.Size = UDim2.fromOffset(ac.W, 34)
+		b.Position = UDim2.new(0.5, ac.X, 0, 16)
+		b.BackgroundColor3 = Tema.Cores.FundoCard
+		b.BorderSizePixel = 0
+		b.Text = ac.Nome
+		b.Font = Tema.Fontes.Display
+		b.TextSize = 19
+		b.TextColor3 = Tema.Cores.TextoSecundario
+		b.Parent = content
+		local st = Instance.new("UIStroke")
+		st.Color = Tema.Cores.OuroLinha
+		st.Thickness = 1
+		st.Parent = b
+		abaBtns[ac.Id] = { btn = b, st = st }
+		b.Activated:Connect(function() renderCatalogo(ac.Id) end)
+	end
+
+	-- Bilheteira (adiantar com Robux!)
 	local boxOffice = Instance.new("Frame")
 	boxOffice.Size = UDim2.new(0, 186, 1, -68)
 	boxOffice.Position = UDim2.new(1, 0, 0, 64)
@@ -884,7 +1010,7 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 	boSub.Size = UDim2.new(1, 0, 0, 14)
 	boSub.Position = UDim2.fromOffset(0, 34)
 	boSub.BackgroundTransparency = 1
-	boSub.Text = "OBTENHA MAIS BILHETES"
+	boSub.Text = "ADIANTE COM BILHETES"
 	boSub.Font = Tema.Fontes.Titulo
 	boSub.TextSize = 9
 	boSub.TextColor3 = Tema.Cores.OuroTextoSuave
@@ -943,10 +1069,7 @@ function PaineisColecaoLoja.criarLoja(parent: Instance, aoFechar: () -> ()): (Fr
 		rbx.Parent = pf
 	end
 
-	abaCos.Activated:Connect(function() renderCatalogo("Cosmeticos") end)
-	abaHer.Activated:Connect(function() renderCatalogo("Herois") end)
 	renderCatalogo("Cosmeticos")
-
 	return backdrop, atualizarSaldo
 end
 

@@ -28,8 +28,9 @@ end
 
 local ORIGEM = CFrame.new(0, 400, 6000) -- longe do lobby para não aparecer no céu dele
 local TAMANHO = 240
-local LARANJA = Color3.fromRGB(255, 140, 60)
-local PISO = Color3.fromRGB(38, 36, 44)
+local LARANJA = Color3.fromRGB(212, 172, 88) -- Ouro antigo harmônico com o Lobby
+local ESMERALDA = Color3.fromRGB(46, 224, 118)
+local PISO = Color3.fromRGB(20, 23, 26)
 
 local arena = Instance.new("Folder")
 arena.Name = "CampoDeTreino"
@@ -97,11 +98,55 @@ for _, lado in ipairs({ -1, 1 }) do
 	neon("Friso", Vector3.new(3.2, 0.4, TAMANHO + 6), CFrame.new(lado * (meio + 1.5), 6.2, 0), LARANJA)
 end
 
--- área de chegada
+-- área de chegada + portal de retorno ao Lobby
 local SPAWN = CFrame.new(0, 0, 100)
-local disco = neon("Chegada", Vector3.new(0.2, 20, 20), SPAWN * CFrame.new(0, 0.1, 0) * CFrame.Angles(0, 0, math.rad(90)), LARANJA, 0.6)
+local disco = neon("Chegada", Vector3.new(0.16, 18, 18), SPAWN * CFrame.new(0, 0.08, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(28, 165, 92), 0.72)
 disco.Shape = Enum.PartType.Cylinder
-placa("CAMPO DE PROVAS", Vector2.new(60, 12), CFrame.new(0, 16, -meio + 2) * CFrame.Angles(0, math.pi, 0), Color3.fromRGB(255, 230, 200))
+placa("CAMPO DE PROVAS", Vector2.new(60, 12), CFrame.new(0, 16, -meio + 2) * CFrame.Angles(0, math.pi, 0), Color3.fromRGB(246, 238, 214))
+
+-- Iluminação dedicada da Arena de Treino (para enxergar bem os bonecos e zonas sem alterar a luz escura da Catedral)
+for _, lx in ipairs({ -65, 0, 65 }) do
+	for _, lz in ipairs({ -55, 25, 92 }) do
+		local lamp = Instance.new("Part")
+		lamp.Name = "HolofoteArena"
+		lamp.Size = Vector3.new(3, 0.8, 3)
+		lamp.CFrame = ORIGEM * CFrame.new(lx, 56, lz)
+		lamp.Anchored = true
+		lamp.CanCollide = false
+		lamp.CanQuery = false
+		lamp.CastShadow = false
+		lamp.Material = Enum.Material.Neon
+		lamp.Color = Color3.fromRGB(242, 234, 206)
+		lamp.Transparency = 0.25
+		lamp.Parent = arena
+		local pl = Instance.new("PointLight")
+		pl.Color = Color3.fromRGB(244, 238, 224)
+		pl.Brightness = 3.2
+		pl.Range = 95
+		pl.Shadows = false
+		pl.Parent = lamp
+	end
+end
+
+-- Portal físico de retorno ao Lobby logo atrás do spawn de treino
+local retornoZ = 114
+parte("RetornoPilarE", Vector3.new(2.2, 14, 2.2), CFrame.new(-6, 7, retornoZ), Color3.fromRGB(18, 21, 24), Enum.Material.Concrete)
+parte("RetornoPilarD", Vector3.new(2.2, 14, 2.2), CFrame.new(6, 7, retornoZ), Color3.fromRGB(18, 21, 24), Enum.Material.Concrete)
+parte("RetornoTopo", Vector3.new(15, 2.2, 2.6), CFrame.new(0, 14.5, retornoZ), Color3.fromRGB(18, 21, 24), Enum.Material.Concrete)
+neon("RetornoFriso", Vector3.new(15.2, 0.3, 2.8), CFrame.new(0, 13.3, retornoZ), LARANJA)
+placa("VOLTAR AO LOBBY", Vector2.new(13, 2.0), CFrame.new(0, 14.5, retornoZ - 1.4), ESMERALDA)
+local portalRetorno = parte("PortalVoltarLobby", Vector3.new(9.6, 12.8, 0.5), CFrame.new(0, 6.6, retornoZ), Color3.fromRGB(14, 62, 36), Enum.Material.ForceField)
+portalRetorno.CanCollide = false
+local clickRetorno = Instance.new("ClickDetector")
+clickRetorno.MaxActivationDistance = 36
+clickRetorno.Parent = portalRetorno
+local promptRetorno = Instance.new("ProximityPrompt")
+promptRetorno.ActionText = "Voltar ao Lobby"
+promptRetorno.ObjectText = "Salão do Juízo"
+promptRetorno.KeyboardKeyCode = Enum.KeyCode.E
+promptRetorno.HoldDuration = 0
+promptRetorno.MaxActivationDistance = 12
+promptRetorno.Parent = portalRetorno
 
 -- torres para treinar altura
 for _, x in ipairs({ -90, 90 }) do
@@ -240,7 +285,58 @@ remCatalogo.Parent = remotos
 local remTreino = Instance.new("RemoteEvent")
 remTreino.Name = "Treino"
 remTreino.Parent = remotos
+local bindDupla = Instance.new("BindableEvent")
+bindDupla.Name = "EntrarDupla"
+bindDupla.Parent = remotos
+local bindSolo = Instance.new("BindableEvent")
+bindSolo.Name = "EntrarSolo"
+bindSolo.Parent = remotos
 remotos.Parent = ReplicatedStorage
+
+local function voltarAoLobby(jogador: Player)
+	if jogador:GetAttribute("Modo") ~= "Treino" then
+		return
+	end
+	jogador:SetAttribute("Modo", nil)
+	jogador:SetAttribute("Personagem", nil)
+	jogador:SetAttribute("LadoForcado", nil)
+	jogador:LoadCharacter()
+end
+
+clickRetorno.MouseClick:Connect(voltarAoLobby)
+promptRetorno.Triggered:Connect(voltarAoLobby)
+
+-- Teleporte imediato ao clicar ou atravessar o Portal da Arena de Treino no Lobby!
+bindSolo.Event:Connect(function(jogador: Player, personagemId: string?)
+	if not jogador or jogador.Parent ~= Players then
+		return
+	end
+	local id = if typeof(personagemId) == "string" and Balanceamento.PERSONAGENS[personagemId]
+		then personagemId
+		else ((jogador:GetAttribute("Personagem") :: string?) or "ForjaSolar")
+	if not Balanceamento.PERSONAGENS[id] or id == "Tocha" then
+		id = "ForjaSolar"
+	end
+	jogador:SetAttribute("Modo", "Treino")
+	jogador:SetAttribute("LadoForcado", nil)
+	Escolha.aplicar(jogador, id, ORIGEM * SPAWN * CFrame.new(math.random(-5, 5), 0, math.random(-3, 3)))
+end)
+
+-- Permite que dois amigos entrem juntos no Campo de Treino em lados opostos para duelo amistoso!
+bindDupla.Event:Connect(function(jogador1: Player, jogador2: Player)
+	if jogador1 and jogador1.Parent == Players then
+		jogador1:SetAttribute("Modo", "Treino")
+		jogador1:SetAttribute("LadoForcado", "Heroi")
+		local id1 = (jogador1:GetAttribute("Personagem") :: string?) or "ForjaSolar"
+		Escolha.aplicar(jogador1, id1, ORIGEM * SPAWN * CFrame.new(-8, 0, 0))
+	end
+	if jogador2 and jogador2.Parent == Players then
+		jogador2:SetAttribute("Modo", "Treino")
+		jogador2:SetAttribute("LadoForcado", "Vilao")
+		local id2 = (jogador2:GetAttribute("Personagem") :: string?) or "Cronomante"
+		Escolha.aplicar(jogador2, id2, ORIGEM * SPAWN * CFrame.new(8, 0, 0))
+	end
+end)
 
 -- Nome, título e descrição de cada personagem (o cliente não enxerga Dados.luau).
 local catalogo: { [string]: { [string]: any } } = {}

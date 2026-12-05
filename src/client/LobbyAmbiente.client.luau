@@ -23,9 +23,13 @@ local function registrarRocha(m: Instance)
 	if not m:IsA("Model") or rochas[m] then
 		return
 	end
+	local base = if m.PrimaryPart then m.PrimaryPart.CFrame else m:GetPivot()
+	if base.Position.Y < 8 then
+		return
+	end
 	rochas[m] = {
 		modelo = m,
-		base = m:GetPivot(),
+		base = base,
 		fase = (m:GetAttribute("Fase") :: number?) or 0,
 		amp = (m:GetAttribute("Amplitude") :: number?) or 2,
 		vel = (m:GetAttribute("Velocidade") :: number?) or 0.4,
