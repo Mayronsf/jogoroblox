@@ -111,7 +111,7 @@ function Bonecos.criar(nome: string, lado: string, cor: Color3, cf: CFrame, opco
 	-- tamanho em studs: fica pequeno de longe e não cobre a arena
 	placa.Size = UDim2.fromScale(7 * s, 1.8 * s)
 	placa.StudsOffset = Vector3.new(0, 4.6 * s, 0)
-	placa.AlwaysOnTop = true
+	placa.AlwaysOnTop = false
 	placa.MaxDistance = 90
 	placa.Adornee = raiz
 	local texto = Instance.new("TextLabel")
@@ -125,7 +125,8 @@ function Bonecos.criar(nome: string, lado: string, cor: Color3, cf: CFrame, opco
 	local cabecalho = if op.rotulo then nome .. " · " .. op.rotulo else nome
 	texto.Text = cabecalho .. "\nbata para medir"
 	texto.Parent = placa
-	placa.Parent = m
+	-- Parent na própria BasePart (raiz) para nunca aparecer órfã na origem (0,0,0) do Lobby com StreamingEnabled!
+	placa.Parent = raiz
 	m:SetAttribute("Cabecalho", cabecalho)
 
 	m.Parent = op.pai or workspace
@@ -187,7 +188,7 @@ task.spawn(function()
 		for m in pairs(ativos) do
 			local s = sessoes[m]
 			if s then
-				local placa = m:FindFirstChild("Placa")
+				local placa = m:FindFirstChild("Placa", true)
 				local texto = placa and placa:FindFirstChild("Texto") :: TextLabel?
 				local h = m:FindFirstChildOfClass("Humanoid")
 				local cab = m:GetAttribute("Cabecalho")
