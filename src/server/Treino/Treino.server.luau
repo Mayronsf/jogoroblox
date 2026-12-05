@@ -253,25 +253,20 @@ vitrine.Name = "Vitrine"
 vitrine.Parent = ReplicatedStorage
 
 task.spawn(function()
-	local Montador = Escolha.Montador
-	local pasta = Escolha.pastaModelos()
-	if not Montador or not pasta or not Dados then
+	if not Dados then
 		return
 	end
 	for id in pairs(Dados) do
-		local origem = pasta:FindFirstChild(id)
-		if origem then
-			local ok, modelo = pcall(Montador.montar, id, origem)
-			if ok and modelo then
-				for _, d in ipairs(modelo:GetDescendants()) do
-					if d:IsA("BasePart") then
-						d.Anchored = true
-					end
+		local modelo = Escolha.montarModelo(id)
+		if modelo then
+			for _, d in ipairs(modelo:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.Anchored = true
 				end
-				modelo.Parent = vitrine
 			end
-			task.wait()
+			modelo.Parent = vitrine
 		end
+		task.wait()
 	end
 end)
 

@@ -245,15 +245,23 @@ task.spawn(function()
 	end)
 end)
 
--- Loop contínuo do contador + revezamento automático Soberano de Ferro <-> Titã Eterno
+local iniciarPartidaBind = getOrCreate("BindableEvent", "IniciarPartida") :: BindableEvent
+
+-- Loop contínuo do contador + disparo de Partida + revezamento automático Soberano <-> Titã
 task.spawn(function()
 	while true do
 		task.wait(1)
+		local faseAtual = ReplicatedStorage:GetAttribute("FasePartida")
+		if faseAtual ~= nil and faseAtual ~= "Lobby" then
+			continue
+		end
 		if tempoRestante.Value > 0 then
 			tempoRestante.Value -= 1
 		else
+			if #Players:GetPlayers() > 0 then
+				iniciarPartidaBind:Fire(eraAtual.Value)
+			end
 			tempoRestante.Value = TEMPO_RODADA
-			eraAtual.Value = if eraAtual.Value == "Soberano" then "Tita" else "Soberano"
 		end
 	end
 end)

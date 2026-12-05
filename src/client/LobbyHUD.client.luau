@@ -772,9 +772,10 @@ btnRecusar.Parent = toast
 -- 5. ATALHOS, OCULTAÇÃO NO TREINO, SINCRONIZAÇÃO E TUTORIAL AO LOGAR
 -- =====================================================================
 local function atualizarVisibilidadeModo()
-	local noTreino = player:GetAttribute("Modo") == "Treino"
-	gui.Enabled = not noTreino
-	if noTreino then
+	local modo = player:GetAttribute("Modo")
+	local foraDoLobby = (modo == "Treino" or modo == "Partida")
+	gui.Enabled = not foraDoLobby
+	if foraDoLobby then
 		fecharTodos()
 	end
 end

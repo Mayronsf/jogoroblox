@@ -392,6 +392,18 @@ RunService:BindToRenderStep("TravaMira", Enum.RenderPriority.Camera.Value + 1, f
 	if not emPrimeira then
 		return
 	end
+	-- esconde cabeça e acessórios da cabeça localmente em 1ª pessoa para nunca tampar a visão
+	local euCabeca = jogador.Character
+	if euCabeca then
+		for _, p in ipairs(euCabeca:GetDescendants()) do
+			if p:IsA("BasePart") then
+				local n = p.Name
+				if n == "Head" or string.sub(n, 1, 5) == "Capuz" or string.sub(n, 1, 4) == "Olho" or string.sub(n, 1, 4) == "Elmo" or string.sub(n, 1, 6) == "Cabelo" or n == "Visor" or string.find(n, "Neon_Head", 1, true) then
+					p.LocalTransparencyModifier = 1
+				end
+			end
+		end
+	end
 	-- cursor solto: desfaz a trava do mouse que a câmera de primeira pessoa põe todo quadro
 	local livre = cursorLivre or menuAberto()
 	if livre then

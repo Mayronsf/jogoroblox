@@ -140,6 +140,31 @@ local function criarRetratoPersonagem(parent: Instance, corFundo: Color3, corAce
 		core.Parent = torso
 	end
 
+	-- Se a pasta Vitrine 3D chegar depois de construir o Armário, atualiza o retrato automaticamente!
+	if personagemId and not tem3D then
+		task.spawn(function()
+			local vit = ReplicatedStorage:WaitForChild("Vitrine", 20)
+			if not vit then return end
+			local function atualizarSeChegou()
+				if not bg.Parent then return end
+				if vit:FindFirstChild(personagemId) and not bg:FindFirstChildOfClass("ViewportFrame") then
+					for _, ch in ipairs(bg:GetChildren()) do
+						if ch:IsA("Frame") and ch.BackgroundTransparency == 1 and ch.AnchorPoint == Vector2.new(0.5, 0.5) and ch.Rotation == 0 then
+							ch:Destroy()
+						end
+					end
+					tentarModelo3D(bg, personagemId, not grande)
+				end
+			end
+			atualizarSeChegou()
+			vit.ChildAdded:Connect(function(c)
+				if c.Name == personagemId then
+					atualizarSeChegou()
+				end
+			end)
+		end)
+	end
+
 	if grande and sigla ~= "" then
 		local mark = Instance.new("TextLabel")
 		mark.AutomaticSize = Enum.AutomaticSize.X

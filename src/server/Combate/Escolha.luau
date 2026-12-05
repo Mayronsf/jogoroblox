@@ -7,6 +7,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Escolha = {}
 
 local Montador: any = nil
+local MontadorVoxel: any = nil
 do
 	local pasta = script.Parent.Parent:FindFirstChild("Personagens")
 	local modulo = pasta and pasta:FindFirstChild("Montador")
@@ -18,9 +19,19 @@ do
 			warn("Escolha: Montador com erro: " .. tostring(m))
 		end
 	end
+	local modVoxel = pasta and pasta:FindFirstChild("MontadorVoxel")
+	if modVoxel then
+		local okV, mv = pcall(require, modVoxel)
+		if okV then
+			MontadorVoxel = mv
+		else
+			warn("Escolha: MontadorVoxel com erro: " .. tostring(mv))
+		end
+	end
 end
 
 Escolha.Montador = Montador
+Escolha.MontadorVoxel = MontadorVoxel
 
 function Escolha.pastaModelos(): Instance?
 	return ServerStorage:FindFirstChild("ModelosPersonagens")
@@ -28,19 +39,48 @@ end
 
 function Escolha.temModelo(id: string): boolean
 	local pasta = Escolha.pastaModelos()
-	return Montador ~= nil and pasta ~= nil and pasta:FindFirstChild(id) ~= nil
+	if Montador ~= nil and pasta ~= nil and pasta:FindFirstChild(id) ~= nil then
+		return true
+	end
+	return MontadorVoxel ~= nil
+end
+
+function Escolha.montarModelo(id: string): Model?
+	local pasta = Escolha.pastaModelos()
+	local origem = pasta and pasta:FindFirstChild(id)
+	if Montador and origem then
+		local ok, m = pcall(Montador.montar, id, origem)
+		if ok and m then
+			return m
+		end
+	end
+	if MontadorVoxel then
+		local ok, m = pcall(MontadorVoxel.montar, id)
+		if ok and m then
+			return m
+		end
+	end
+	return nil
 end
 
 -- destinoChao: ponto do chão onde o personagem deve aparecer (opcional).
--- Devolve true se usou o modelo de verdade, false se ficou no avatar normal.
+-- Devolve true se usou modelo 3D (FBX ou Voxel), false se ficou no avatar normal.
 function Escolha.aplicar(jogador: Player, id: string, destinoChao: CFrame?): boolean
 	jogador:SetAttribute("Personagem", id)
-	if Escolha.temModelo(id) then
-		local ok, erro = pcall(Montador.aplicarNoJogador, jogador, id, Escolha.pastaModelos(), destinoChao)
+	local pasta = Escolha.pastaModelos()
+	if Montador ~= nil and pasta ~= nil and pasta:FindFirstChild(id) ~= nil then
+		local ok, erro = pcall(Montador.aplicarNoJogador, jogador, id, pasta, destinoChao)
 		if ok then
 			return true
 		end
 		warn("Escolha: Montador falhou com " .. id .. ": " .. tostring(erro))
+	end
+	if MontadorVoxel ~= nil then
+		local ok, erro = pcall(MontadorVoxel.aplicarNoJogador, jogador, id, destinoChao)
+		if ok then
+			return true
+		end
+		warn("Escolha: MontadorVoxel falhou com " .. id .. ": " .. tostring(erro))
 	end
 	local c = jogador.Character
 	if not c then

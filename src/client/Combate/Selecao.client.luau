@@ -895,8 +895,9 @@ botaoMenu(painelTreino, "VOLTAR AO LOBBY", 5).Activated:Connect(function()
 end)
 
 local function atualizarMenu()
-	local treino = jogador:GetAttribute("Modo") == "Treino"
-	botaoLobby.Visible = not treino
+	local modo = jogador:GetAttribute("Modo")
+	local treino = modo == "Treino"
+	botaoLobby.Visible = (modo ~= "Treino" and modo ~= "Partida")
 	painelTreino.Visible = treino
 	subtitulo.Text = if treino then "TROCAR PERSONAGEM · CAMPO DE TREINO" else "CAMPO DE TREINO · SEM TEMPO, SEM PARTIDA"
 end
