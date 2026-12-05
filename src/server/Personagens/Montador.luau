@@ -302,6 +302,10 @@ function Montador.montar(id: string, origem: Instance): Model
 	humanoid.HipHeight = spec.alturaQuadril
 	humanoid.AutoRotate = true
 	humanoid.DisplayName = spec.nome
+	-- A câmera padrão do R15 fica 1,5 acima da raiz; nestes modelos a cabeça é mais alta,
+	-- então sem isso a primeira pessoa enxerga o lado de dentro do tronco.
+	local alturaOlhos = (spec.partes.Head.centro.Y + 0.2) - spec.raiz.Y
+	humanoid.CameraOffset = Vector3.new(0, alturaOlhos - 1.5, -0.4)
 	humanoid.Parent = modelo
 
 	local animator = Instance.new("Animator")
