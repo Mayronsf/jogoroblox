@@ -27,7 +27,7 @@ Checklist vivo das entregas do projeto para coordenação entre **Mayron** (Lobb
 
 ## 3. Personagens, Combate, Poderes & IA
 - [x] **30 Personagens modelados (FBX + Montador R15 + Armadura quebrável em 3 estágios)** — feito pelo Ryan.
-- [x] **Kits de Combate e Combos**: Soberano de Ferro, Titã Eterno, Forja Solar, Cronomante, Tecelão, Corsário, Arauto, Garra, Rocha, Autômato, Dama do Caos, Colosso, Artilheiro, Rapina, Estrela, Asa Estelar, Raio Rubi, Tempesta, Magnético (19 de 28 heróis).
+- [x] **Kits de Combate e Combos**: Soberano de Ferro, Titã Eterno, Forja Solar, Cronomante, Tecelão, Corsário, Arauto, Garra, Rocha, Autômato, Dama do Caos, Colosso, Artilheiro, Rapina, Estrela, Asa Estelar, Raio Rubi, Tempesta, Magnético, Saltador, Mentor, Baralho, Fênix, Sifão (24 de 28 heróis).
 - [ ] **Kits restantes do elenco** (Fúria, Estrela, Asa Estelar, Raio Rubi, Tempesta, Magnético, Saltador, Mentor, Baralho, Fênix, Sifão, Camaleão, Elástico, Invisível, Tocha Humano).
 - [ ] **Roupas e Skins 3D aplicáveis** para heróis e vilões (trocando malha/paleta via `Montador`).
 - [ ] **Sistema de Bots / IA para vagas vazias**: completar o esquadrão automaticamente quando não fechar 8 jogadores, preservando a narrativa e o ritmo da partida.

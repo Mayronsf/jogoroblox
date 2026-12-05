@@ -17,6 +17,25 @@ local VERDE = Color3.fromRGB(110, 255, 140)
 
 local Kit: Tipos.Kit = {}
 
+-- quem está na área da chegada ou no caminho do voo (o corpo de alvos grandes
+-- para o voo antes do centro deles)
+local function atingidosNoVoo(dono: Model, inicio: Vector3, fim: Vector3, raio: number): { Model }
+	local lista = Alvos.naEsfera(fim, raio, dono)
+	local ja: { [Model]: boolean } = {}
+	for _, a in ipairs(lista) do
+		ja[a] = true
+	end
+	local dir = fim - inicio
+	local alem = if dir.Magnitude > 0.1 then fim + dir.Unit * 4 else fim
+	for _, a in ipairs(Alvos.naLinha(inicio, alem, raio * 0.8, dono)) do
+		if not ja[a] then
+			ja[a] = true
+			table.insert(lista, a)
+		end
+	end
+	return lista
+end
+
 local function temEscudo(m: Model): boolean
 	local e = m:GetAttribute("Escudo")
 	return typeof(e) == "number" and e > 0
@@ -45,7 +64,7 @@ local function mergulho(ctx: Tipos.Ctx, dano: number, raio: number)
 	Efeitos.feixe(inicio, pos, CINZA, 0.6, 0.3)
 	Efeitos.explosao(pos, raio, VERMELHO, 0.3)
 	Sons.tocar("soco_pesado", pos)
-	for _, a in ipairs(Alvos.naEsfera(pos, raio, ctx.personagem)) do
+	for _, a in ipairs(atingidosNoVoo(ctx.personagem, inicio, pos, raio)) do
 		Dano.aplicar(ctx.personagem, a, dano)
 		if atordoa > 0 then
 			Status.aplicar(a, "atordoado", atordoa)
