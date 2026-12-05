@@ -47,4 +47,4 @@ Dicas de uso:
 - Chaves de API e segredos nunca no código nem no Git.
 - Antes de commitar: `rojo build -o build/t.rbxl` precisa passar (a pasta `build/` está no `.gitignore`).
 - Sem co-autoria de IA nos commits.
-- Veja o `ROADMAP.md` para o que já foi feito e o que falta.
+- Veja o `ROADMAP.md` e o `LOG.md` para o que já foi feito, e o `TAREFAS-MAYRON.md` para o que é do Mayron.
