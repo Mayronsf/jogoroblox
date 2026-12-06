@@ -215,6 +215,9 @@ function Dano.aplicar(atacante: Model?, alvo: Model, valor: number, opcoes: Opco
 		local combo = if ate and ate > agoraServ then (numeroAttr(atacante, "Combo") or 0) + 1 else 1
 		atacante:SetAttribute("Combo", combo)
 		atacante:SetAttribute("ComboAte", agoraServ + C.janela)
+		if combo == 1 then
+			atacante:SetAttribute("ComboDano", 0) -- sequência nova: zera o total
+		end
 		valor *= 1 + math.min(C.bonusMax, (combo - 1) * C.bonusPorAcerto)
 	end
 	-- lançado para cima (no ar sem estar voando): dano extra
@@ -304,6 +307,11 @@ function Dano.aplicar(atacante: Model?, alvo: Model, valor: number, opcoes: Opco
 	-- golpe forte zera o combo de quem apanhou
 	if tirado >= C.zeraComGolpeDe then
 		alvo:SetAttribute("Combo", 0)
+	end
+
+	-- total de dano da sequência, mostrado no HUD junto do combo
+	if atacante and not op.semCombo and not op.refletido then
+		atacante:SetAttribute("ComboDano", (numeroAttr(atacante, "ComboDano") or 0) + tirado)
 	end
 
 	mostrarNumero(alvo, tirado, op.cor or COR_DANO)

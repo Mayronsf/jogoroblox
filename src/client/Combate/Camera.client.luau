@@ -87,7 +87,7 @@ local comboTexto = HudTemas.texto({
 local comboBonus = HudTemas.texto({
 	AnchorPoint = Vector2.new(0, 0),
 	Position = UDim2.new(0, 2, 1, -2),
-	Size = UDim2.fromOffset(200, 16),
+	Size = UDim2.fromOffset(240, 16),
 	Font = Enum.Font.GothamBold,
 	TextSize = 13,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -147,7 +147,9 @@ local function atualizarComboEGuarda()
 		comboTexto.Text = "COMBO x" .. n
 		local C = Balanceamento.COMBO
 		local bonus = math.min(C.bonusMax, (n - 1) * C.bonusPorAcerto)
-		comboBonus.Text = string.format("+%d%% de dano", math.floor(bonus * 100 + 0.5))
+		local total = c:GetAttribute("ComboDano")
+		local totalTxt = if typeof(total) == "number" then string.format(" · %d de dano", math.floor(total + 0.5)) else ""
+		comboBonus.Text = string.format("+%d%%", math.floor(bonus * 100 + 0.5)) .. totalTxt
 		ultimoCombo = n
 	else
 		ultimoCombo = 0
