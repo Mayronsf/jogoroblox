@@ -293,12 +293,22 @@ local function montarArenasDaEra(cfg: EraConfig)
 	root.Parent = workspace
 	pastaArenas = root
 
+	local mapasFixos = workspace:FindFirstChild("Mapas")
 	if cfg.id == "Tita" then
-		criarArenaTematica(root, ORIGEM_F1, "TITÃ", Color3.fromRGB(92, 48, 34), Color3.fromRGB(245, 148, 62), Color3.fromRGB(64, 34, 28), Enum.Material.Slate)
-		criarArenaTematica(root, ORIGEM_F2, "VALE DE KIRAHA", Color3.fromRGB(58, 72, 46), Color3.fromRGB(72, 212, 255), Color3.fromRGB(48, 44, 52), Enum.Material.Grass)
+		-- Se o mapa 3D permanente Workspace.Mapas.Tita já existe no Team Create, usa ele direto!
+		if not (mapasFixos and mapasFixos:FindFirstChild("Tita")) then
+			criarArenaTematica(root, ORIGEM_F1, "TITÃ", Color3.fromRGB(92, 48, 34), Color3.fromRGB(245, 148, 62), Color3.fromRGB(64, 34, 28), Enum.Material.Slate)
+		end
+		if not (mapasFixos and mapasFixos:FindFirstChild("ValeDeKiraha")) then
+			criarArenaTematica(root, ORIGEM_F2, "VALE DE KIRAHA", Color3.fromRGB(58, 72, 46), Color3.fromRGB(72, 212, 255), Color3.fromRGB(48, 44, 52), Enum.Material.Grass)
+		end
 	else
-		criarArenaTematica(root, ORIGEM_F1, "CIDADELA DE VARNAK", Color3.fromRGB(24, 28, 30), Color3.fromRGB(52, 228, 122), Color3.fromRGB(34, 40, 42), Enum.Material.Concrete)
-		criarArenaTematica(root, ORIGEM_F2, "NOVA YORK", Color3.fromRGB(42, 46, 52), Color3.fromRGB(218, 178, 96), Color3.fromRGB(56, 62, 72), Enum.Material.Concrete)
+		if not (mapasFixos and mapasFixos:FindFirstChild("CidadelaDeVarnak")) then
+			criarArenaTematica(root, ORIGEM_F1, "CIDADELA DE VARNAK", Color3.fromRGB(24, 28, 30), Color3.fromRGB(52, 228, 122), Color3.fromRGB(34, 40, 42), Enum.Material.Concrete)
+		end
+		if not (mapasFixos and mapasFixos:FindFirstChild("NovaYork")) then
+			criarArenaTematica(root, ORIGEM_F2, "NOVA YORK", Color3.fromRGB(42, 46, 52), Color3.fromRGB(218, 178, 96), Color3.fromRGB(56, 62, 72), Enum.Material.Concrete)
+		end
 	end
 end
 
@@ -632,7 +642,8 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 		if p.Parent ~= Players then continue end
 		if p == tiranoJogador then
 			p:SetAttribute("LadoForcado", "Vilao")
-			Escolha.aplicar(p, eraCfg.tiranoId, ORIGEM_F1 * CFrame.new(0, 0, -42))
+			p:SetAttribute("ArenaAtual", eraCfg.frente1.id)
+			Escolha.aplicar(p, eraCfg.tiranoId, ORIGEM_F1 * CFrame.new(0, 1, -50))
 			tiranoModelo = p.Character
 			statsPorChave["plr_" .. p.UserId] = {
 				id = eraCfg.tiranoId,
@@ -649,9 +660,10 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 			local esc = escolhasJogador[p]
 			local hId = if esc then esc.heroiId else eraCfg.frente1.herois[1]
 			local fr = if esc then esc.frente else eraCfg.frente1.id
+			p:SetAttribute("ArenaAtual", fr)
 			local base = if fr == eraCfg.frente1.id then ORIGEM_F1 else ORIGEM_F2
 			if fr == eraCfg.frente1.id then contagemF1 += 1 else contagemF2 += 1 end
-			Escolha.aplicar(p, hId, base * CFrame.new((idx - 2) * 8, 0, 38))
+			Escolha.aplicar(p, hId, base * CFrame.new((idx - 2) * 8, 1, 52))
 			statsPorChave["plr_" .. p.UserId] = {
 				id = hId,
 				nomeJogador = p.DisplayName,
@@ -1097,6 +1109,7 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 	for _, p in ipairs(participantes) do
 		if p.Parent == Players then
 			p:SetAttribute("Modo", nil)
+			p:SetAttribute("ArenaAtual", nil)
 			p:SetAttribute("Personagem", nil)
 			p:SetAttribute("LadoForcado", nil)
 			remEstado:FireClient(p, { fase = "Lobby" })

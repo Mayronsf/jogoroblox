@@ -9,36 +9,101 @@ local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
 
 -- Iluminação adaptativa no cliente:
---   • No Lobby: clima sombrio gótico da Catedral (salvo no Lighting inicial).
---   • Na Arena de Treino ou Partida: luz clara de combate para enxergar perfeitamente os heróis e arenas.
+--   • No Lobby: clima sombrio gótico da Catedral (preservado exatamente como foi salvo).
+--   • Em Titã: pôr do sol terracota/dourado cinematográfico com névoa empoeirada.
+--   • Na Arena de Treino ou outras Arenas: luz clara equilibrada de combate.
 do
 	local plr = Players.LocalPlayer
 	local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+	local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
 	local base = {
 		ClockTime = Lighting.ClockTime,
+		GeographicLatitude = Lighting.GeographicLatitude,
 		Brightness = Lighting.Brightness,
 		Ambient = Lighting.Ambient,
 		OutdoorAmbient = Lighting.OutdoorAmbient,
+		ExposureCompensation = Lighting.ExposureCompensation,
 		AtmDensity = if atm then atm.Density else 0.34,
+		AtmOffset = if atm then atm.Offset else 0.18,
+		AtmColor = if atm then atm.Color else Color3.new(0.094, 0.204, 0.157),
+		AtmDecay = if atm then atm.Decay else Color3.new(0.047, 0.086, 0.071),
+		AtmGlare = if atm then atm.Glare else 0.30,
+		AtmHaze = if atm then atm.Haze else 2.00,
+		CcBright = if cc then cc.Brightness else 0.02,
+		CcContr = if cc then cc.Contrast else 0.12,
+		CcSat = if cc then cc.Saturation else 0.04,
+		CcTint = if cc then cc.TintColor else Color3.new(0.957, 1, 0.973),
 	}
 	local function aplicarIluminacao()
 		local modo = plr:GetAttribute("Modo")
-		local emArena = (modo == "Treino" or modo == "Partida")
-		if emArena then
+		local arena = plr:GetAttribute("ArenaAtual")
+		if modo == "Partida" and arena == "Tita" then
+			Lighting.ClockTime = 16.95
+			Lighting.GeographicLatitude = 28
+			Lighting.Brightness = 2.6
+			Lighting.Ambient = Color3.fromRGB(116, 72, 58)
+			Lighting.OutdoorAmbient = Color3.fromRGB(142, 92, 74)
+			Lighting.ExposureCompensation = 0.15
+			if atm then
+				atm.Density = 0.28
+				atm.Offset = 0.14
+				atm.Color = Color3.fromRGB(232, 152, 112)
+				atm.Decay = Color3.fromRGB(168, 96, 72)
+				atm.Glare = 0.55
+				atm.Haze = 2.1
+			end
+			if cc then
+				cc.Brightness = 0.03
+				cc.Contrast = 0.10
+				cc.Saturation = 0.12
+				cc.TintColor = Color3.fromRGB(255, 232, 212)
+			end
+		elseif modo == "Treino" or modo == "Partida" then
 			Lighting.ClockTime = 14.5
+			Lighting.GeographicLatitude = base.GeographicLatitude
 			Lighting.Brightness = 1.7
 			Lighting.Ambient = Color3.fromRGB(96, 102, 114)
 			Lighting.OutdoorAmbient = Color3.fromRGB(118, 124, 136)
-			if atm then atm.Density = 0.12 end
+			Lighting.ExposureCompensation = 0.08
+			if atm then
+				atm.Density = 0.12
+				atm.Offset = base.AtmOffset
+				atm.Color = Color3.fromRGB(190, 204, 220)
+				atm.Decay = Color3.fromRGB(110, 120, 134)
+				atm.Glare = 0.15
+				atm.Haze = 1.2
+			end
+			if cc then
+				cc.Brightness = base.CcBright
+				cc.Contrast = base.CcContr
+				cc.Saturation = base.CcSat
+				cc.TintColor = Color3.new(1, 1, 1)
+			end
 		else
 			Lighting.ClockTime = base.ClockTime
+			Lighting.GeographicLatitude = base.GeographicLatitude
 			Lighting.Brightness = base.Brightness
 			Lighting.Ambient = base.Ambient
 			Lighting.OutdoorAmbient = base.OutdoorAmbient
-			if atm then atm.Density = base.AtmDensity end
+			Lighting.ExposureCompensation = base.ExposureCompensation
+			if atm then
+				atm.Density = base.AtmDensity
+				atm.Offset = base.AtmOffset
+				atm.Color = base.AtmColor
+				atm.Decay = base.AtmDecay
+				atm.Glare = base.AtmGlare
+				atm.Haze = base.AtmHaze
+			end
+			if cc then
+				cc.Brightness = base.CcBright
+				cc.Contrast = base.CcContr
+				cc.Saturation = base.CcSat
+				cc.TintColor = base.CcTint
+			end
 		end
 	end
 	plr:GetAttributeChangedSignal("Modo"):Connect(aplicarIluminacao)
+	plr:GetAttributeChangedSignal("ArenaAtual"):Connect(aplicarIluminacao)
 	aplicarIluminacao()
 end
 
