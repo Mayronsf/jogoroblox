@@ -3,8 +3,44 @@
 -- Roda local para não gastar rede do servidor.
 -- As peças são registradas conforme chegam (streaming), então nada fica parado se carregar depois.
 
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
+
+-- Iluminação adaptativa no cliente:
+--   • No Lobby: clima sombrio gótico da Catedral (salvo no Lighting inicial).
+--   • Na Arena de Treino ou Partida: luz clara de combate para enxergar perfeitamente os heróis e arenas.
+do
+	local plr = Players.LocalPlayer
+	local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+	local base = {
+		ClockTime = Lighting.ClockTime,
+		Brightness = Lighting.Brightness,
+		Ambient = Lighting.Ambient,
+		OutdoorAmbient = Lighting.OutdoorAmbient,
+		AtmDensity = if atm then atm.Density else 0.34,
+	}
+	local function aplicarIluminacao()
+		local modo = plr:GetAttribute("Modo")
+		local emArena = (modo == "Treino" or modo == "Partida")
+		if emArena then
+			Lighting.ClockTime = 14.5
+			Lighting.Brightness = 1.7
+			Lighting.Ambient = Color3.fromRGB(96, 102, 114)
+			Lighting.OutdoorAmbient = Color3.fromRGB(118, 124, 136)
+			if atm then atm.Density = 0.12 end
+		else
+			Lighting.ClockTime = base.ClockTime
+			Lighting.Brightness = base.Brightness
+			Lighting.Ambient = base.Ambient
+			Lighting.OutdoorAmbient = base.OutdoorAmbient
+			if atm then atm.Density = base.AtmDensity end
+		end
+	end
+	plr:GetAttributeChangedSignal("Modo"):Connect(aplicarIluminacao)
+	aplicarIluminacao()
+end
 
 local lobby = workspace:WaitForChild("Lobby")
 local pastaRochas = lobby:WaitForChild("RochasFlutuantes")

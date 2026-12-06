@@ -37,9 +37,9 @@ Checklist vivo das entregas do projeto para coordenação entre **Mayron** (Lobb
 
 ## 4. Eras, Objetivos da Lore & Arenas de Batalha
 - [x] **Alternância de Era no Lobby**: revezamento automático entre **Dia do Juízo (`Soberano de Ferro`)** e **Era dos Estilhaços (`Titã Eterno`)** com objetivos exibidos no HUD.
-- [ ] **Loop completo de Partida (Lobby → Seleção → Batalha → Pós-Partida → Lobby)**.
-- [ ] **Modo Era dos Estilhaços (Titã Eterno — 2 Frentes)**: o fluxo das frentes ainda segue o desenho antigo (Cronomante na Frente 1, Autômato na Frente 2) e precisa ser revisto para os Estilhaços sorteados (ver `TAREFAS-MAYRON.md`, item 4).
+- [x] **Loop completo de Partida (Lobby → Seleção → Batalha → Pós-Partida → Lobby)** com bots IA nas vagas vazias e IA do Soberano executando absorção, Ritual dos 3 Altares e Coroação.
+- [ ] **Modo Era dos Estilhaços (Titã Eterno — 2 Frentes: Titã & Vale de Kiraha)**: atualizar fluxo das frentes e IA do Titã para os 4 Estilhaços sorteados e Ascensão `[X]` (ver `TAREFAS-MAYRON.md`, item 4).
 - [ ] **Modo Dia do Juízo (Soberano de Ferro — Arenas & Objetivos)**:
-  - **Arenas planejadas**: **Cidadela de Latvéria**, **Terra dos Mutantes (Mansão)** e **Nova York**.
-  - **Objetivo do Soberano**: derrotar os defensores, roubar o poder do Cronomante e concluir o Cataclismo Arcano.
-  - **Objetivo dos Heróis**: proteger o Cronomante e derrubar o Soberano antes do Cataclismo.
+  - **Arenas planejadas**: **Cidadela de Varnak**, **Terra dos Mutantes (Mansão)** e **Nova York**.
+  - **Objetivo do Soberano**: derrotar o Cronomante, completar o Ritual dos 3 Altares e concluir a Coroação.
+  - **Objetivo dos Heróis**: proteger o Cronomante e interromper o Ritual e a Coroação do Soberano.

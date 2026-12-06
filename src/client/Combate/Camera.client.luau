@@ -1,10 +1,11 @@
 --!strict
 -- Câmera do combate:
---   * com personagem escolhido (treino/partida): primeira pessoa + mira no centro da tela;
+--   * com personagem escolhido (treino/partida): terceira pessoa por padrão, com zoom livre
+--     (scroll do mouse permite ir para primeira pessoa quando o jogador quiser);
 --   * no lobby (sem personagem): terceira pessoa normal do Roblox;
 --   * Z (ou o botão TRAVAR no celular, R3 no controle): trava a mira no inimigo mais perto
 --     do centro da tela. A câmera passa a seguir o alvo e os golpes vão nele. Z de novo solta.
---   * Alt: solta/prende o cursor (para clicar nos menus). Com a tela de seleção aberta
+--   * Alt: solta/prende o cursor quando estiver em primeira pessoa. Com a tela de seleção aberta
 --     o cursor fica solto sozinho.
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -301,12 +302,12 @@ local cursorLivre = false
 local dica = HudTemas.texto({
 	AnchorPoint = Vector2.new(0.5, 1),
 	Position = UDim2.new(0.5, 0, 1, -12),
-	Size = UDim2.fromOffset(560, 18),
+	Size = UDim2.fromOffset(620, 18),
 	Font = Enum.Font.GothamMedium,
 	TextSize = 13,
 	TextColor3 = Color3.fromRGB(220, 220, 230),
 	TextStrokeTransparency = 0.4,
-	Text = "ALT: soltar o cursor   ·   Z: travar a mira   ·   M2: pesado   ·   F: bloquear",
+	Text = "SCROLL: 3ª / 1ª pessoa   ·   Z: travar a mira   ·   M2: pesado   ·   F: bloquear",
 	Parent = tela,
 })
 
@@ -318,7 +319,7 @@ local function alternarCursor()
 	cursorLivre = not cursorLivre
 	dica.Text = if cursorLivre
 		then "CURSOR SOLTO · ALT para voltar a mirar"
-		else "ALT: soltar o cursor   ·   Z: travar a mira   ·   M2: pesado   ·   F: bloquear"
+		else "SCROLL: 3ª / 1ª pessoa   ·   Z: travar a mira   ·   M2: pesado   ·   F: bloquear"
 end
 
 UserInputService.InputBegan:Connect(function(input, processado)
@@ -338,15 +339,21 @@ local function temPersonagem(): boolean
 	return c ~= nil and c:GetAttribute("PersonagemId") ~= nil
 end
 
-local emPrimeira = false
+local emCombate = false
 local function aplicarModo()
-	local primeira = temPersonagem()
-	if primeira == emPrimeira then
+	local combate = temPersonagem()
+	if combate == emCombate then
 		return
 	end
-	emPrimeira = primeira
-	if primeira then
-		jogador.CameraMode = Enum.CameraMode.LockFirstPerson
+	emCombate = combate
+	jogador.CameraMode = Enum.CameraMode.Classic
+	jogador.CameraMaxZoomDistance = 28
+	if combate then
+		-- começa em 3ª pessoa (~12 studs), mas libera o scroll até 0.5 para quem quiser 1ª pessoa
+		jogador.CameraMinZoomDistance = 12
+		task.delay(0.1, function()
+			jogador.CameraMinZoomDistance = 0.5
+		end)
 		ContextActionService:BindActionAtPriority("TravarMira", function(_, estado)
 			if estado == Enum.UserInputState.Begin then
 				travar()
@@ -358,15 +365,12 @@ local function aplicarModo()
 		soltar()
 		cursorLivre = false
 		ContextActionService:UnbindAction("TravarMira")
-		jogador.CameraMode = Enum.CameraMode.Classic
-		-- sai do zoom de primeira pessoa e volta para trás do boneco
-		local minimo = jogador.CameraMinZoomDistance
 		jogador.CameraMinZoomDistance = 12
 		task.delay(0.1, function()
-			jogador.CameraMinZoomDistance = minimo
+			jogador.CameraMinZoomDistance = 0.5
 		end)
 	end
-	tela.Enabled = primeira
+	tela.Enabled = combate
 end
 
 local conexao: RBXScriptConnection? = nil
@@ -392,28 +396,32 @@ local paramsMira = RaycastParams.new()
 paramsMira.FilterType = Enum.RaycastFilterType.Exclude
 
 RunService:BindToRenderStep("TravaMira", Enum.RenderPriority.Camera.Value + 1, function()
-	if not emPrimeira then
+	if not emCombate then
 		return
 	end
-	-- esconde cabeça e acessórios da cabeça localmente em 1ª pessoa para nunca tampar a visão
+	-- detecta se o jogador deu scroll até 1ª pessoa: só então esconde cabeça/acessórios localmente
 	local euCabeca = jogador.Character
+	local headPart = euCabeca and euCabeca:FindFirstChild("Head") :: BasePart?
+	local pertoPrimeira = headPart ~= nil and (camera.CFrame.Position - headPart.Position).Magnitude < 2.2
 	if euCabeca then
+		local modTrans = if pertoPrimeira then 1 else 0
 		for _, p in ipairs(euCabeca:GetDescendants()) do
 			if p:IsA("BasePart") then
 				local n = p.Name
 				if n == "Head" or string.sub(n, 1, 5) == "Capuz" or string.sub(n, 1, 4) == "Olho" or string.sub(n, 1, 4) == "Elmo" or string.sub(n, 1, 6) == "Cabelo" or n == "Visor" or string.find(n, "Neon_Head", 1, true) then
-					p.LocalTransparencyModifier = 1
+					p.LocalTransparencyModifier = modTrans
 				end
 			end
 		end
 	end
-	-- cursor solto: desfaz a trava do mouse que a câmera de primeira pessoa põe todo quadro
+	-- cursor solto: desfaz a trava do mouse quando estiver em 1ª pessoa
 	local livre = cursorLivre or menuAberto()
-	if livre then
+	if livre and pertoPrimeira then
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 		UserInputService.MouseIconEnabled = true
 	end
-	centro.Visible = not livre
+	local miraCentral = not livre and (pertoPrimeira or UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter)
+	centro.Visible = miraCentral
 	atualizarComboEGuarda()
 	local alvo = Mira.alvo
 	if alvo then

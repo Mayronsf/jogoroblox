@@ -8,7 +8,7 @@ Faltam 4 partes que são do Mayron (Lobby, Partida e IA), em ordem de prioridade
 
 ---
 
-## 1. Levar o mapa do Lobby para o jogo do Team Create
+## 1. [FEITO] Levar o mapa do Lobby para o jogo do Team Create
 
 **Problema:** o mapa do Lobby está só no `place/Lobby.rbxl` local. O jogo publicado (o do Team Create, dono HyDraaCria) não tem `Workspace.Lobby`. Três scripts ficam travados esperando por ele:
 
@@ -29,7 +29,7 @@ O Output do Play mostra `Infinite yield possible on 'Workspace:WaitForChild("Lob
 
 ---
 
-## 2. IA do Soberano fazer o Ritual e a Coroação
+## 2. [FEITO] IA do Soberano fazer o Ritual e a Coroação
 
 **Problema:** quando o Soberano é da IA, ele só persegue heróis (loop da IA em `src/server/Partida/Partida.server.luau`, perto da linha 762, `for _, bot in ipairs(botsAtivos)`). Ele nunca vai até os altares nem até o trono, então o vilão da IA não consegue vencer pela Coroação.
 
@@ -49,7 +49,7 @@ O Output do Play mostra `Infinite yield possible on 'Workspace:WaitForChild("Lob
 
 ---
 
-## 3. Trocar nomes de marca por nomes originais
+## 3. [FEITO] Trocar nomes de marca por nomes originais
 
 A regra do projeto é elenco e lugares 100% originais. Ainda há 12 ocorrências de **"Wakanda"** e **"Latvéria/Latveria"** em:
 

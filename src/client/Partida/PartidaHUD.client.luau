@@ -1,6 +1,6 @@
 --!strict
 -- HUD de Partida (Obsidiana • Ouro Antigo • Esmeralda Catedral — Zero AI Slop):
---   1. Tela ESCOLHA SEU HERÓI (dividida por Frentes: Titã vs Wakanda / Latvéria vs Nova York,
+--   1. Tela ESCOLHA SEU HERÓI (dividida por Frentes: Titã vs Vale de Kiraha / Cidadela de Varnak vs Nova York,
 --      modelos 3D voxel rotacionando no pedestal dourado, cadeado BLOQUEADO / TOMADO POR, rodapé +IA)
 --   2. Tela VOCÊ É O TIRANO (modelo 3D do Tirano, grade 3x2 de Poderes/Joias, SEU OBJETIVO em 3 etapas)
 --   3. Barra superior de Objetivo e Vida do Tirano durante a Batalha
@@ -506,7 +506,7 @@ local barraObj = Instance.new("Frame")
 barraObj.Name = "ObjetivoBatalha"
 barraObj.AnchorPoint = Vector2.new(0.5, 0)
 barraObj.Position = UDim2.new(0.5, 0, 0, 10)
-barraObj.Size = UDim2.fromOffset(540, 64)
+barraObj.Size = UDim2.fromOffset(660, 64)
 barraObj.BackgroundColor3 = Tema.Cores.FundoProfundo
 barraObj.BackgroundTransparency = 0.14
 barraObj.BorderSizePixel = 0
@@ -518,12 +518,13 @@ stBO.Thickness = 1.5
 stBO.Parent = barraObj
 
 local lblObjTexto = Instance.new("TextLabel")
-lblObjTexto.Size = UDim2.new(1, -90, 0, 22)
+lblObjTexto.Size = UDim2.new(1, -96, 0, 22)
 lblObjTexto.Position = UDim2.fromOffset(12, 6)
 lblObjTexto.BackgroundTransparency = 1
 lblObjTexto.Text = "DETENHAM O TIRANO!"
 lblObjTexto.Font = Tema.Fontes.Titulo
 lblObjTexto.TextSize = 12
+lblObjTexto.TextTruncate = Enum.TextTruncate.AtEnd
 lblObjTexto.TextColor3 = Tema.Cores.OuroClaro
 lblObjTexto.TextXAlignment = Enum.TextXAlignment.Left
 lblObjTexto.Parent = barraObj

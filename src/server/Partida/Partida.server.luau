@@ -1,12 +1,13 @@
 --!strict
 -- Orquestrador de Partidas Assimétricas (Tirano vs Esquadrão de Heróis + IA nas vagas vazias)
 -- Alterna automaticamente entre as duas Eras:
---   • Era "Tita": Guerra das Joias (Frente 1: Titã [3 heróis + Cronomante] | Frente 2: Wakanda [Autômato + Tropa])
---   • Era "Soberano": Dia do Juízo (Frente 1: Latvéria | Frente 2: Nova York & Mansão)
+--   • Era "Tita": Guerra das Joias (Frente 1: Titã [3 heróis + Cronomante] | Frente 2: Vale de Kiraha [Autômato + Tropa])
+--   • Era "Soberano": Dia do Juízo (Frente 1: Cidadela de Varnak | Frente 2: Nova York & Mansão)
 --
 -- Fases: Lobby -> Selecao (22s) -> Batalha (180s) -> Elenco/CAST (14s) -> Lobby (próxima Era)
 -- Comando de teste no Studio: /partida [Tita|Soberano] [heroi|tirano]
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -17,6 +18,18 @@ local Balanceamento = require(ReplicatedStorage:WaitForChild("Combate"):WaitForC
 local pastaCombate = ServerScriptService:WaitForChild("Combate")
 local Escolha = require(pastaCombate:WaitForChild("Escolha"))
 local Dano = require(pastaCombate:WaitForChild("Dano"))
+
+local KitSoberano: any = nil
+do
+	local pastaKits = pastaCombate:FindFirstChild("Kits")
+	local modSob = pastaKits and pastaKits:FindFirstChild("Soberano")
+	if modSob and modSob:IsA("ModuleScript") then
+		local ok, k = pcall(require, modSob)
+		if ok then
+			KitSoberano = k
+		end
+	end
+end
 
 local Dados: any = nil
 do
@@ -93,8 +106,8 @@ local ERAS: { [string]: EraConfig } = {
 			cor = Color3.fromRGB(235, 138, 66),
 		},
 		frente2 = {
-			id = "Wakanda",
-			nome = "WAKANDA",
+			id = "ValeDeKiraha",
+			nome = "VALE DE KIRAHA",
 			vagas = 4,
 			herois = { "Arauto", "Automato", "DamaDoCaos", "Colosso", "Artilheiro", "Furia", "Estrela", "AsaEstelar", "Rapina" },
 			guardiao = "Automato",
@@ -120,8 +133,8 @@ local ERAS: { [string]: EraConfig } = {
 		tiranoId = "Soberano",
 		tiranoNome = "Soberano de Ferro",
 		frente1 = {
-			id = "Latveria",
-			nome = "LATVÉRIA",
+			id = "CidadelaDeVarnak",
+			nome = "CIDADELA DE VARNAK",
 			vagas = 3,
 			herois = { "ForjaSolar", "Cronomante", "Elastico", "Invisivel", "TochaHumano", "Rocha" },
 			guardiao = "Cronomante",
@@ -136,9 +149,9 @@ local ERAS: { [string]: EraConfig } = {
 			cor = Color3.fromRGB(218, 178, 96),
 		},
 		objetivosTirano = {
-			{ titulo = "LATVÉRIA", texto = "Esmague a vanguarda e mantenha o domínio da Cidadela." },
-			{ titulo = "ROUBO ARCANO", texto = "Derrote o Cronomante e absorva o poder supremo [V]." },
-			{ titulo = "DIA DO JUÍZO", texto = "Ative o Cataclismo Arcano [G] sobre o esquadrão." },
+			{ titulo = "CIDADELA DE VARNAK", texto = "Derrote o Cronomante e absorva o poder supremo [F]." },
+			{ titulo = "RITUAL ARCANO", texto = "Ative os 3 altares verdes (8 s cada) sem sofrer interrupção." },
+			{ titulo = "COROAÇÃO", texto = "Sente-se no Trono da Coroação por 10 s para vencer." },
 		},
 		poderesTirano = {
 			{ tecla = "Q", nome = "RAIO ARCANO", status = "ATIVO", cor = Color3.fromRGB(58, 224, 118), possui = true },
@@ -282,9 +295,9 @@ local function montarArenasDaEra(cfg: EraConfig)
 
 	if cfg.id == "Tita" then
 		criarArenaTematica(root, ORIGEM_F1, "TITÃ", Color3.fromRGB(92, 48, 34), Color3.fromRGB(245, 148, 62), Color3.fromRGB(64, 34, 28), Enum.Material.Slate)
-		criarArenaTematica(root, ORIGEM_F2, "WAKANDA", Color3.fromRGB(58, 72, 46), Color3.fromRGB(72, 212, 255), Color3.fromRGB(48, 44, 52), Enum.Material.Grass)
+		criarArenaTematica(root, ORIGEM_F2, "VALE DE KIRAHA", Color3.fromRGB(58, 72, 46), Color3.fromRGB(72, 212, 255), Color3.fromRGB(48, 44, 52), Enum.Material.Grass)
 	else
-		criarArenaTematica(root, ORIGEM_F1, "LATVÉRIA", Color3.fromRGB(24, 28, 30), Color3.fromRGB(52, 228, 122), Color3.fromRGB(34, 40, 42), Enum.Material.Concrete)
+		criarArenaTematica(root, ORIGEM_F1, "CIDADELA DE VARNAK", Color3.fromRGB(24, 28, 30), Color3.fromRGB(52, 228, 122), Color3.fromRGB(34, 40, 42), Enum.Material.Concrete)
 		criarArenaTematica(root, ORIGEM_F2, "NOVA YORK", Color3.fromRGB(42, 46, 52), Color3.fromRGB(218, 178, 96), Color3.fromRGB(56, 62, 72), Enum.Material.Concrete)
 	end
 end
@@ -370,6 +383,8 @@ local function criarBotIA(heroiId: string, lado: string, frente: string, cf: CFr
 	modelo:SetAttribute("EhTropa", ehTropa)
 	modelo:SetAttribute("Frente", frente)
 	modelo.Parent = pastaArenas
+	-- Etiqueta "Personagem" permite que Alvos.todos(), Ritual.luau, Joias.luau e golpes em área enxerguem os bots
+	CollectionService:AddTag(modelo, "Personagem")
 
 	local chave = "bot_" .. heroiId .. "_" .. tostring(#botsAtivos + 1)
 	if not ehTropa then
@@ -677,7 +692,7 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 	preencherFrenteComIA(eraCfg.frente1, contagemF1, ORIGEM_F1)
 	preencherFrenteComIA(eraCfg.frente2, contagemF2, ORIGEM_F2)
 
-	-- Spawna 4 tropas invasoras na Frente 2 (Wakanda / Nova York)
+	-- Spawna 4 tropas invasoras na Frente 2 (Vale de Kiraha / Nova York)
 	for i = 1, 4 do
 		criarBotIA("Tropa", "Vilao", eraCfg.frente2.id, ORIGEM_F2 * CFrame.new((i - 2.5) * 12, 0, -32), true)
 	end
@@ -766,10 +781,125 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 				if not m or not m.Parent or not h or h.Health <= 0 or not r then
 					continue
 				end
+
+				-- Comportamento exclusivo do bot Soberano de Ferro:
+				--   1. Coroação (ir até TronoCoroacao e permanecer nele)
+				--   2. Ritual Arcano (ir a cada AltarRitual1..3 ainda não ativado e aguardar em cima)
+				--   3. Absorver o Cronomante caído via Soberano.tentarAbsorver(m)
+				if bot.heroiId == "Soberano" then
+					local efeitos = workspace:FindFirstChild("Efeitos")
+
+					-- 1. Coroação: se o trono surgiu, vai até ele e permanece lá
+					local trono = efeitos and efeitos:FindFirstChild("TronoCoroacao")
+					if trono and trono:IsA("Model") and trono.PrimaryPart then
+						local posTrono = trono.PrimaryPart.Position
+						local distXZ = ((r.Position - posTrono) * Vector3.new(1, 0, 1)).Magnitude
+						if distXZ > 3.5 then
+							h:MoveTo(posTrono)
+						else
+							h:MoveTo(r.Position)
+							-- Se um herói (jogador ou bot) estiver contestando perto do trono, bate sem sair do lugar
+							local bateu = false
+							local function baterSePerto(ch: Model?)
+								if bateu or not ch or ch == m or not ch.Parent then return end
+								local cr = ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+								local chHum = ch:FindFirstChildOfClass("Humanoid")
+								if cr and chHum and chHum.Health > 0 and ch:GetAttribute("Lado") ~= "Vilao" then
+									if (cr.Position - r.Position).Magnitude <= 10 then
+										Dano.aplicar(m, ch, 34)
+										local st = statsPorChave[bot.chave]
+										if st then st.danoHerois += 34 end
+										bateu = true
+									end
+								end
+							end
+							for _, p in ipairs(participantes) do
+								baterSePerto(p.Character)
+							end
+							for _, outro in ipairs(botsAtivos) do
+								baterSePerto(outro.modelo)
+							end
+						end
+						continue
+					end
+
+					-- 2. Ritual: se já é Feiticeiro Supremo, vai ao altar pendente mais próximo e para em cima
+					if m:GetAttribute("FeiticeiroSupremo") == true and efeitos then
+						local melhorAltar: BasePart? = nil
+						local menorDistAltar = math.huge
+						for n = 1, 3 do
+							local altar = efeitos:FindFirstChild("AltarRitual" .. tostring(n))
+							if altar and altar:IsA("BasePart") then
+								local lbl = altar:FindFirstChildWhichIsA("TextLabel", true)
+								local ativado = lbl ~= nil and lbl.Text == "ALTAR ATIVADO"
+								if not ativado then
+									local dAltar = ((r.Position - altar.Position) * Vector3.new(1, 0, 1)).Magnitude
+									if dAltar < menorDistAltar then
+										menorDistAltar = dAltar
+										melhorAltar = altar
+									end
+								end
+							end
+						end
+						if melhorAltar then
+							if menorDistAltar > 3.5 then
+								h:MoveTo(melhorAltar.Position)
+							else
+								h:MoveTo(r.Position)
+							end
+							continue
+						end
+					end
+
+					-- 3. Roubar o Cronomante caído (vida 0) para liberar FeiticeiroSupremo e iniciar o Ritual
+					if m:GetAttribute("FeiticeiroSupremo") ~= true and KitSoberano and KitSoberano.tentarAbsorver then
+						local corpoCronoPos: Vector3? = nil
+						local distCorpo = math.huge
+						local function checarCorpoCronomante(cand: Model?)
+							if not cand or not cand.Parent or cand:GetAttribute("PersonagemId") ~= "Cronomante" then
+								return
+							end
+							local ch = cand:FindFirstChildOfClass("Humanoid")
+							if not ch or ch.Health > 0 then
+								return
+							end
+							local cr = cand:FindFirstChild("HumanoidRootPart") :: BasePart?
+								or cand:FindFirstChild("UpperTorso") :: BasePart?
+							if cr then
+								local d = (cr.Position - r.Position).Magnitude
+								if d < distCorpo and d <= 120 then
+									distCorpo = d
+									corpoCronoPos = cr.Position
+								end
+							end
+						end
+						for _, p in ipairs(participantes) do
+							checarCorpoCronomante(p.Character)
+						end
+						for _, outro in ipairs(botsAtivos) do
+							checarCorpoCronomante(outro.modelo)
+						end
+						if corpoCronoPos then
+							if distCorpo <= 10 then
+								if KitSoberano.tentarAbsorver(m) then
+									h:MoveTo(r.Position)
+									continue
+								end
+							else
+								h:MoveTo(corpoCronoPos)
+								continue
+							end
+						end
+					end
+				end
+
 				-- Encontra inimigo mais próximo na mesma arena (< 160 studs)
+				-- (Soberano IA ainda sem FeiticeiroSupremo dá prioridade ao Cronomante vivo!)
 				local alvoPos: Vector3? = nil
 				local alvoModel: Model? = nil
 				local menorD = 160
+				local focarCrono = (bot.heroiId == "Soberano" and m:GetAttribute("FeiticeiroSupremo") ~= true)
+				local achouCrono = false
 
 				local function considerar(candidato: Model?)
 					if not candidato or candidato == m or not candidato.Parent then return end
@@ -779,7 +909,14 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 					local cLado = candidato:GetAttribute("Lado")
 					if cLado == bot.lado then return end
 					local d = (cr.Position - r.Position).Magnitude
-					if d < menorD then
+					if d >= 160 then return end
+					local ehCrono = focarCrono and candidato:GetAttribute("PersonagemId") == "Cronomante"
+					if ehCrono and not achouCrono then
+						achouCrono = true
+						menorD = d
+						alvoPos = cr.Position
+						alvoModel = candidato
+					elseif (ehCrono or not achouCrono) and d < menorD then
 						menorD = d
 						alvoPos = cr.Position
 						alvoModel = candidato
@@ -838,11 +975,16 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 			end
 
 			-- Atualiza HUD de objetivo
+			local efeitosHud = workspace:FindFirstChild("Efeitos")
+			local temTrono = efeitosHud ~= nil and efeitosHud:FindFirstChild("TronoCoroacao") ~= nil
+			local emRitual = tiranoModelo ~= nil and tiranoModelo:GetAttribute("FeiticeiroSupremo") == true
 			local textoObj = if eraCfg.id == "Tita"
 				then (if joiaFrente1Tomada
-					then "JOIA DO TEMPO TOMADA! PROTEJAM O AUTÔMATO EM WAKANDA!"
-					else "TITÃ: PROTEJAM O CRONOMANTE  •  WAKANDA: DETENHAM A TROPA")
-				else "LATVÉRIA & NOVA YORK: DESTRUAM A ARMADURA DO SOBERANO DE FERRO"
+					then "JOIA DA ERA TOMADA! PROTEJAM O AUTÔMATO NO VALE DE KIRAHA!"
+					else "TITÃ: PROTEJAM O CRONOMANTE  •  VALE DE KIRAHA: DETENHAM A TROPA")
+				elseif temTrono then "COROAÇÃO! FIQUEM PERTO DO TRONO PARA IMPEDIR O SOBERANO!"
+				elseif emRitual then "RITUAL ARCANO! INTERROMPAM OS 3 ALTARES VERDES DO SOBERANO!"
+				else "CIDADELA DE VARNAK & NOVA YORK: PROTEJAM O CRONOMANTE E DETENHAM O SOBERANO"
 
 			for _, p in ipairs(participantes) do
 				if p.Parent == Players then
@@ -963,6 +1105,32 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 	end
 
 	emPartida = false
+end
+
+-- Escuta respawn durante a Batalha: herói que cair volta para a própria Arena (nunca pro Lobby)
+local function conectarRespawnPartida(plr: Player)
+	plr.CharacterAdded:Connect(function(c: Model)
+		if fase ~= "Batalha" or plr:GetAttribute("Modo") ~= "Partida" then
+			return
+		end
+		if c:GetAttribute("PersonagemId") ~= nil or plr == tiranoJogador then
+			return
+		end
+		local esc = escolhasJogador[plr]
+		local hId = if esc then esc.heroiId else eraCfg.frente1.herois[1]
+		local fr = if esc then esc.frente else eraCfg.frente1.id
+		local base = if fr == eraCfg.frente1.id then ORIGEM_F1 else ORIGEM_F2
+		task.defer(function()
+			if fase == "Batalha" and plr.Character == c then
+				plr:SetAttribute("LadoForcado", "Heroi")
+				Escolha.aplicar(plr, hId, base * CFrame.new(math.random(-14, 14), 0, 38))
+			end
+		end)
+	end)
+end
+Players.PlayerAdded:Connect(conectarRespawnPartida)
+for _, p in ipairs(Players:GetPlayers()) do
+	conectarRespawnPartida(p)
 end
 
 -- Escuta o gatilho do cronômetro do Lobby ---------------------------------------------

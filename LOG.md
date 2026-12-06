@@ -48,13 +48,18 @@ Tudo o que já foi feito, em ordem. Commits entre parênteses.
 ### Ryan: afastar do jogo de referência
 - Contador de dano total no combo (`4bdb316`) e barra de efeitos ativos acima da vida (`6c647d9`), ideias tiradas de uma partida gravada do *Infinite Wrath*.
 - Grupos do elenco com nome de marca renomeados: Vanguarda, Os Despertos, Círculo dos Quatro (`87ec022`).
-- Joias do Titã substituídas pelos **Estilhaços do Núcleo** e pela **Ascensão [X]**, no lugar das 6 joias coloridas e do estalo.
+- Joias do Titã substituídas pelos **Estilhaços do Núcleo** e pela **Ascensão [X]**, no lugar das 6 joias coloridas e do estalo (`8e20b53`, `9b007b4`).
+
+### Mayron: Lobby no Team Create, IA do Soberano, câmera 3ª pessoa e nomes originais
+- Mapa 3D do Lobby Catedral (`Workspace.Lobby`, `SpawnLocation`, `Lighting`/`Atmosphere`/`Bloom`/`ColorCorrection`) levado para o jogo do Team Create (salvo na nuvem), eliminando o `Infinite yield ... Lobby`.
+- IA do Soberano em `Partida.server.luau`: etiqueta `Personagem` nos bots para integração com `Alvos.todos()` / `Ritual.luau`, foco e absorção do Cronomante caído (`Soberano.tentarAbsorver`), ativação dos 3 altares do Ritual Arcano e permanência no `TronoCoroacao` até a Coroação; corrigido também o respawn de heróis para voltarem à Arena em vez do Lobby durante a batalha.
+- Câmera do combate (`Camera.client.luau`): padrão em **3ª pessoa** (~12 studs) com zoom livre via scroll para **1ª pessoa** quando o jogador preferir.
+- Iluminação adaptativa no cliente (`LobbyAmbiente.client.luau`): luz clara nas Arenas de Batalha e Treino, mantendo a atmosfera sombria da Catedral no Lobby.
+- Nomes de marca removidos em `src/`: **Wakanda** → **Vale de Kiraha** (`ValeDeKiraha`) e **Latvéria** → **Cidadela de Varnak** (`CidadelaDeVarnak`) em `Partida.server.luau`, `PartidaHUD.client.luau` e `ElencoDados.luau`.
 
 ## O que falta
 
 | Parte | Quem | Onde |
 |---|---|---|
-| Mapa do Lobby no jogo do Team Create | Mayron | `TAREFAS-MAYRON.md`, item 1 |
-| IA do Soberano fazer Ritual e Coroação | Mayron | `TAREFAS-MAYRON.md`, item 2 |
-| Trocar "Wakanda" e "Latvéria" por nomes originais | Mayron | `TAREFAS-MAYRON.md`, item 3 |
-| Testar a partida do Titã até pegar as joias | Ryan | Play, Era Titã |
+| Testar a partida do Soberano IA (Ritual/Coroação) e do Titã até pegar as joias | Mayron / Ryan | Play no Team Create |
+| Modelagem detalhada das Arenas de Batalha e portais de transição entre frentes | Mayron | `Partida.server.luau` / Team Create |
