@@ -4,7 +4,8 @@
 --
 -- O cliente lê os atributos do personagem:
 --   "Preso", "Atordoado" (bool) e "Invertido" (bool) para travar os controles;
---   "MultDanoRecebido" (número) para mostrar a marca.
+--   "MultDanoRecebido" (número) para mostrar a marca;
+--   "StatusLista" ("tipo:fim,tipo:fim", fim em GetServerTimeNow) para o HUD mostrar cada efeito.
 
 local Balanceamento = require(game:GetService("ReplicatedStorage"):WaitForChild("Combate"):WaitForChild("Balanceamento"))
 local Alvos = require(script.Parent.Alvos)
@@ -43,8 +44,10 @@ local function recalcular(m: Model)
 	local atordoado = false
 	local invertido = false
 	local multDano = 1
+	local fimPorTipo: { [string]: number } = {}
 	for _, e in ipairs(lista) do
 		if e.ate > t then
+			fimPorTipo[e.tipo] = math.max(fimPorTipo[e.tipo] or 0, e.ate)
 			if e.tipo == "lento" then
 				multVel *= (1 - e.valor)
 			elseif e.tipo == "preso" then
@@ -75,6 +78,15 @@ local function recalcular(m: Model)
 	m:SetAttribute("Invertido", invertido)
 	m:SetAttribute("MultDanoRecebido", if multDano ~= 1 then multDano else nil)
 	m:SetAttribute("Lento", if multVel < 1 then true else nil)
+
+	-- lista para o HUD: o fim de cada efeito no relógio do servidor (o cliente lê o mesmo relógio)
+	local servAgora = workspace:GetServerTimeNow()
+	local partes = {}
+	for tipo, fim in pairs(fimPorTipo) do
+		table.insert(partes, string.format("%s:%.2f", tipo, servAgora + (fim - t)))
+	end
+	table.sort(partes)
+	m:SetAttribute("StatusLista", if #partes > 0 then table.concat(partes, ",") else nil)
 end
 
 -- Aplica um efeito. Devolve a duração que valeu de verdade (0 se o alvo estava imune).

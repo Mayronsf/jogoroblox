@@ -488,6 +488,113 @@ for i, ch in ipairs(CHIPS) do
 	})
 end
 
+-- Efeitos no personagem (acima do painel de vida) ---------------------------------------
+-- O servidor (Status.luau) publica "StatusLista" = "tipo:fim,..." com o fim no relógio do servidor.
+
+local NOMES_STATUS: { [string]: { nome: string, cor: Color3 } } = {
+	preso = { nome = "PRESO", cor = Color3.fromRGB(120, 200, 255) },
+	atordoado = { nome = "ATORDOADO", cor = Color3.fromRGB(255, 220, 80) },
+	suspenso = { nome = "NO AR", cor = Color3.fromRGB(200, 160, 255) },
+	lento = { nome = "LENTO", cor = Color3.fromRGB(110, 170, 255) },
+	marcado = { nome = "MARCADO", cor = Color3.fromRGB(255, 90, 70) },
+	invertido = { nome = "INVERTIDO", cor = Color3.fromRGB(200, 90, 255) },
+}
+local ORDEM_STATUS = { "atordoado", "suspenso", "preso", "invertido", "marcado", "lento" }
+
+local faixaStatus = novo("Frame", {
+	Name = "Status",
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 16, 1, -128),
+	Size = UDim2.fromOffset(350, 30),
+	BackgroundTransparency = 1,
+	Parent = tela,
+}, {
+	novo("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		Padding = UDim.new(0, 6),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		VerticalAlignment = Enum.VerticalAlignment.Bottom,
+	}),
+})
+
+type Chip = { quadro: Frame, barra: Frame, rotulo: TextLabel, total: number, fim: number }
+local chips: { [string]: Chip } = {}
+
+local function chipDe(tipo: string): Chip
+	local existente = chips[tipo]
+	if existente then
+		return existente
+	end
+	local info = NOMES_STATUS[tipo]
+	local quadro = novo("Frame", {
+		Size = UDim2.fromOffset(104, 28),
+		BackgroundColor3 = FUNDO,
+		BackgroundTransparency = 0.15,
+		LayoutOrder = table.find(ORDEM_STATUS, tipo) or 99,
+		Parent = faixaStatus,
+	}, { canto(UDim.new(0, 4)), borda(info.cor, 1.5, 0.1) })
+	local barra = novo("Frame", {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, 3),
+		BackgroundColor3 = info.cor,
+		BorderSizePixel = 0,
+		Parent = quadro,
+	})
+	local rotulo = texto({
+		Size = UDim2.new(1, 0, 1, -3),
+		Font = Enum.Font.GothamBold,
+		TextSize = 12,
+		TextColor3 = info.cor,
+		Text = info.nome,
+		Parent = quadro,
+	})
+	local chip = { quadro = quadro, barra = barra, rotulo = rotulo, total = 1, fim = 0 }
+	chips[tipo] = chip
+	return chip
+end
+
+local function lerStatus(): { [string]: number }
+	local c = jogador.Character
+	local v = c and c:GetAttribute("StatusLista")
+	local saida: { [string]: number } = {}
+	if typeof(v) ~= "string" then
+		return saida
+	end
+	for _, parte in ipairs(string.split(v, ",")) do
+		local tipo, fim = string.match(parte, "^(%a+):([%d%.]+)$")
+		if tipo and fim and NOMES_STATUS[tipo] then
+			saida[tipo] = tonumber(fim) :: number
+		end
+	end
+	return saida
+end
+
+RunService.RenderStepped:Connect(function()
+	local agoraServ = workspace:GetServerTimeNow()
+	local ativos = lerStatus()
+	for tipo, fim in pairs(ativos) do
+		if fim > agoraServ then
+			local chip = chipDe(tipo)
+			if math.abs(chip.fim - fim) > 0.05 then
+				-- efeito novo ou renovado: a barra começa cheia
+				chip.fim = fim
+				chip.total = math.max(0.1, fim - agoraServ)
+			end
+			local resta = fim - agoraServ
+			chip.barra.Size = UDim2.new(math.clamp(resta / chip.total, 0, 1), 0, 0, 3)
+			chip.rotulo.Text = string.format("%s %.1fs", NOMES_STATUS[tipo].nome, resta)
+		end
+	end
+	for tipo, chip in pairs(chips) do
+		local fim = ativos[tipo]
+		if not fim or fim <= agoraServ then
+			chip.quadro:Destroy()
+			chips[tipo] = nil
+		end
+	end
+end)
+
 -- Atualização ----------------------------------------------------------------------------
 
 local acumulado = 0
