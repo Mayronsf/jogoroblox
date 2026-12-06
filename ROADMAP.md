@@ -1,4 +1,4 @@
-# Roadmap do Projeto — Dia do Juízo / Guerra das Joias
+# Roadmap do Projeto — Dia do Juízo / Era dos Estilhaços
 
 Checklist vivo das entregas do projeto para coordenação entre **Mayron** (Lobby, Cenários, HUD/UI, Fluxo de Rodadas) e **Ryan** (Personagens, Kits, Combate, Física/Animações).
 
@@ -28,7 +28,7 @@ Checklist vivo das entregas do projeto para coordenação entre **Mayron** (Lobb
 ## 3. Personagens, Combate, Poderes & IA
 - [x] **30 Personagens modelados (FBX + Montador R15 + Armadura quebrável em 3 estágios)** — feito pelo Ryan.
 - [x] **Kits de Combate e Combos**: Soberano de Ferro, Titã Eterno, Forja Solar, Cronomante, Tecelão, Corsário, Arauto, Garra, Rocha, Autômato, Dama do Caos, Colosso, Artilheiro, Rapina, Estrela, Asa Estelar, Raio Rubi, Tempesta, Magnético, Saltador, Mentor, Baralho, Fênix, Sifão, Camaleão, Elástico, Invisível, Tocha Humano (com a forma Chama Viva na tecla C). Fúria Esmeralda. Todos os 28 heróis têm kit.
-- [x] **Coleta de Joias do Titã** (`Combate/Joias.luau`): quando o Cronomante (Era) ou o Autômato (Pensamento) morre, a joia cai no chão brilhando; o Titã encosta para pegar e libera o V (parar o tempo / voltar a vida) ou o G (confundir / revelar heróis). O Titã da IA puxa a joia sozinho.
+- [x] **Estilhaços do Núcleo do Titã** (`Combate/Estilhacos.luau`, substitui as antigas joias): no começo da batalha, até 4 heróis sorteados carregam um estilhaço (◆ em cima da cabeça). Quem cai deixa o estilhaço no chão; o Titã encosta para pegar. 1 libera o V (Pulso Estático / Renovar), 2 liberam o G (Olho do Núcleo), 3 dão armadura e 4 liberam a **Ascensão [X]**: 30 s ascendido; se sobreviver, o Titã vence.
 - [x] **Ritual Arcano e Coroação do Soberano** (`Combate/Ritual.luau`): depois de roubar o Cronomante, 3 altares surgem em volta (8 s em cada; 80 de dano zera o altar). Depois, um trono surge no meio: 10 s sentado, e herói perto pausa a contagem. Coroado, a Partida encerra com vitória do Tirano (`ReplicatedStorage.CoroacaoConcluida`).
 - [ ] **Kits restantes do elenco** (Fúria, Estrela, Asa Estelar, Raio Rubi, Tempesta, Magnético, Saltador, Mentor, Baralho, Fênix, Sifão, Camaleão, Elástico, Invisível, Tocha Humano).
 - [ ] **Roupas e Skins 3D aplicáveis** para heróis e vilões (trocando malha/paleta via `Montador`).
@@ -36,12 +36,9 @@ Checklist vivo das entregas do projeto para coordenação entre **Mayron** (Lobb
 - [ ] **Catálogo completo de efeitos sonoros** (`SonsIds.luau` — lobby, vitrais, passos, golpes, especiais, joias e vozes/alertas).
 
 ## 4. Eras, Objetivos da Lore & Arenas de Batalha
-- [x] **Alternância de Era no Lobby**: revezamento automático entre **Dia do Juízo (`Soberano de Ferro`)** e **Guerra das Joias (`Titã Eterno`)** com objetivos exibidos no HUD.
+- [x] **Alternância de Era no Lobby**: revezamento automático entre **Dia do Juízo (`Soberano de Ferro`)** e **Era dos Estilhaços (`Titã Eterno`)** com objetivos exibidos no HUD.
 - [ ] **Loop completo de Partida (Lobby → Seleção → Batalha → Pós-Partida → Lobby)**.
-- [ ] **Modo Guerra das Joias (Titã Eterno — 2 Frentes Simultâneas)**:
-  - **Arena 1 — Titã**: 3 heróis seguram o Titã para impedir que ele roube a **Joia do Tempo** do Cronomante.
-  - **Arena 2 — Wakanda**: restante dos heróis enfrenta o exército do Titã para proteger o Autômato e a **Joia da Mente**.
-  - **Transição fiel à lore**: ao pegar a Joia do Tempo em Titã, o Titã abre o portal para a Terra (Wakanda) para tentar completar as 6 Joias.
+- [ ] **Modo Era dos Estilhaços (Titã Eterno — 2 Frentes)**: o fluxo das frentes ainda segue o desenho antigo (Cronomante na Frente 1, Autômato na Frente 2) e precisa ser revisto para os Estilhaços sorteados (ver `TAREFAS-MAYRON.md`, item 4).
 - [ ] **Modo Dia do Juízo (Soberano de Ferro — Arenas & Objetivos)**:
   - **Arenas planejadas**: **Cidadela de Latvéria**, **Terra dos Mutantes (Mansão)** e **Nova York**.
   - **Objetivo do Soberano**: derrotar os defensores, roubar o poder do Cronomante e concluir o Cataclismo Arcano.

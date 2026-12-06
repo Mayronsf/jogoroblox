@@ -72,7 +72,11 @@ Falta, na parte do Mayron:
 
 1. **Moeda "Bilhetes"** (e "Melhores Bilhetes", "Bilheteria"): lá é igual. Trocar o nome da moeda (sugestão: **"Insígnias"**) em `LobbyHUD`, `PartidaHUD`, `UI/*`, `LobbyInteracoes`, `LobbyEmotesDados` e `Partida.server`. Atenção: se a moeda for salva no DataStore com a chave "Bilhetes", mantenha a chave e troque só o texto visível.
 2. **"Armário"** (coleção de personagens): lá também se chama "Armário". Sugestão: **"Galeria"**.
-3. **Fim do Titã por "estalar os dedos"**: é o estalo do Thanos. O Ryan vai refazer as joias do Titã (outra quantidade, cores e jeito de pegar); quando estiver pronto, o fim da Era do Titã muda junto. Até lá, não crie mais nada em cima do estalo.
+3. **Joias e estalo do Titã: já trocados pelo Ryan.** Agora são 4 **Estilhaços do Núcleo** (ciano e branco), carregados por heróis sorteados; o fim é a **Ascensão [X]** (30 s; se o Titã sobreviver, `ReplicatedStorage.CoroacaoConcluida = true`, o mesmo sinal que a Partida já lê). Já foram trocados os textos da Era em `Partida.server` (`nomeEra`, `objetivosTirano`, `poderesTirano`), `ElencoDados` e `PartidaHUD`. Falta na parte do Mayron:
+   - **Fluxo das frentes da Era do Titã** em `Partida.server`: hoje a Frente 1 acaba quando o Cronomante cai e o portal leva a "Wakanda" pelo Autômato. Com os Estilhaços, os portadores são sorteados; o avanço de fase deve seguir os estilhaços (ex.: Frente 2 abre quando o Titã tem 2).
+   - **Manopla com 6 gemas coloridas** no `MontadorVoxel` (linha ~633): trocar por um núcleo ciano no peito ou na mão.
+   - **Emote "Estalo Cósmico"** (`ElencoDados`, `LobbyEmotesDados`): renomear e trocar as 6 cores.
+   - **IA do Titã**: andar até os portadores marcados (atributo `Estilhaco = true`) e apertar X quando tiver 4 (`Estilhacos == 4`).
 4. **Visual Art Déco de cinema** (cortinas vermelhas e dourado): o Infinite Wrath usa o mesmo tema na loja e na coleção. Vale mudar a paleta ou o tema de pelo menos uma das telas.
 
 Pode ficar (é comum no gênero): 1 vilão contra vários heróis, fases com tropas, "chance de ser o vilão" no lobby, espectador e recompensas no fim da rodada.

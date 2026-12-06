@@ -208,12 +208,12 @@ ElencoDados.Eras = {
 	},
 	Tita = {
 		Id = "Tita",
-		NomeEra = "GUERRA DAS JOIAS",
+		NomeEra = "ERA DOS ESTILHAÇOS",
 		TiranoNome = "TITÃ ETERNO",
 		Cor = Color3.fromRGB(188, 118, 255),
 		Arenas = "Titã (3 Heróis) • Wakanda (Exército)",
-		ObjetivoTirano = "Derrotar o Cronomante em Titã pela Joia do Tempo, invadir Wakanda pela Joia da Mente e reunir as 6 Joias.",
-		ObjetivoHerois = "3 heróis seguram o Titã em Titã enquanto o restante defende Wakanda e o Autômato contra o exército.",
+		ObjetivoTirano = "Derrotar os heróis que carregam os 4 Estilhaços do Núcleo, pegar cada um e ascender [X] por 30 s.",
+		ObjetivoHerois = "Proteger quem carrega um Estilhaço (◆) e derrubar o Titã antes ou durante a Ascensão.",
 	},
 }
 

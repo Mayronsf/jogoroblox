@@ -3,6 +3,8 @@
 -- Para criar um tema novo: escreva uma função `criar` que monta os cartões com
 -- `HudTemas.cartao` e devolve { atualizar, destruir }; depois registre em HudTemas.temas.
 
+local Balanceamento = require(game:GetService("ReplicatedStorage"):WaitForChild("Combate"):WaitForChild("Balanceamento"))
+
 local HudTemas = {}
 
 export type Slot = {
@@ -17,14 +19,14 @@ export type Slot = {
 	restante: number, -- segundos até a próxima carga
 	recarga: number,
 	especialPct: number,
-	cor: Color3?, -- cor própria (joias)
+	cor: Color3?, -- cor própria (golpes que pedem Estilhaços do Núcleo)
 }
 
 export type Info = {
 	vida: number, -- 0 a 1
 	voando: boolean,
 	cor: Color3,
-	joias: number,
+	joias: number, -- Estilhaços do Núcleo do Titã
 }
 
 export type Mostrador = {
@@ -529,7 +531,7 @@ local function cronomante(pai: Frame, slots: { [string]: Slot }, _info: Info): M
 	}
 end
 
--- Titã: manopla com 6 encaixes de joia -------------------------------------------------
+-- Titã: painel do Núcleo com os golpes e o contador de Estilhaços -------------------------------------------------
 
 local function tita(pai: Frame, slots: { [string]: Slot }, info: Info): Mostrador
 	local dourado = Color3.fromRGB(230, 180, 70)
@@ -548,7 +550,7 @@ local function tita(pai: Frame, slots: { [string]: Slot }, info: Info): Mostrado
 		TextSize = 20,
 		TextColor3 = dourado,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "MANOPLA",
+		Text = "NÚCLEO",
 		Parent = caixa,
 	})
 	local contador = texto({
@@ -626,7 +628,7 @@ local function tita(pai: Frame, slots: { [string]: Slot }, info: Info): Mostrado
 		encaixes[t] = { cartao = c, gema = gema, brilho = brilho }
 	end
 
-	-- clique, investida e estalo embaixo
+	-- clique, investida e Ascensão embaixo
 	local baixo = novo("Frame", {
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 12, 1, -10),
@@ -667,7 +669,7 @@ local function tita(pai: Frame, slots: { [string]: Slot }, info: Info): Mostrado
 			for t, c in pairs(extras) do
 				c.atualizar(s[t])
 			end
-			contador.Text = string.format("%d/6 JOIAS", inf.joias)
+			contador.Text = string.format("%d/%d ◆ ESTILHAÇOS", inf.joias, Balanceamento.ESTILHACOS.total)
 		end,
 		destruir = function()
 			caixa:Destroy()

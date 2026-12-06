@@ -634,8 +634,8 @@ local function preencherGolpes()
 			if def.cargas and def.cargas > 1 then
 				table.insert(partes, def.cargas .. " cargas")
 			end
-			if def.joia then
-				table.insert(partes, "joia")
+			if def.estilhacos then
+				table.insert(partes, def.estilhacos .. " estilhaço(s)")
 			end
 			linhaGolpe(i, tecla, nome, table.concat(partes, " · "), false)
 		elseif not temKit and planejado[tecla] then

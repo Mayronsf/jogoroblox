@@ -81,7 +81,7 @@ type EraConfig = {
 local ERAS: { [string]: EraConfig } = {
 	Tita = {
 		id = "Tita",
-		nomeEra = "GUERRA DAS JOIAS",
+		nomeEra = "ERA DOS ESTILHAÇOS",
 		tiranoId = "Tita",
 		tiranoNome = "Titã Eterno",
 		frente1 = {
@@ -101,17 +101,17 @@ local ERAS: { [string]: EraConfig } = {
 			cor = Color3.fromRGB(82, 188, 245),
 		},
 		objetivosTirano = {
-			{ titulo = "TITÃ", texto = "Derrote o Cronomante e tome a Joia do Tempo." },
-			{ titulo = "WAKANDA", texto = "Atravesse o portal e tome a Joia da Mente do Autômato." },
-			{ titulo = "O FIM", texto = "Com as seis Joias reunidas, execute o Estalo [G]." },
+			{ titulo = "CAÇADA", texto = "4 heróis carregam Estilhaços do Núcleo (◆). Derrote-os e pegue." },
+			{ titulo = "PODER", texto = "1 estilhaço libera o V, 2 liberam o G, 3 dão armadura." },
+			{ titulo = "ASCENSÃO", texto = "Com os 4, aperte [X] e sobreviva 30 s para vencer." },
 		},
 		poderesTirano = {
-			{ tecla = "Q", nome = "JOIA DO PODER", status = "VOCÊ POSSUI", cor = Color3.fromRGB(168, 72, 255), possui = true },
-			{ tecla = "E", nome = "JOIA DO ESPAÇO", status = "VOCÊ POSSUI", cor = Color3.fromRGB(64, 158, 255), possui = true },
-			{ tecla = "R", nome = "JOIA DA REALIDADE", status = "VOCÊ POSSUI", cor = Color3.fromRGB(242, 62, 68), possui = true },
-			{ tecla = "C", nome = "JOIA DA ALMA", status = "VOCÊ POSSUI", cor = Color3.fromRGB(245, 162, 48), possui = true },
-			{ tecla = "V", nome = "JOIA DO TEMPO", status = "Cronomante protege em Titã", cor = Color3.fromRGB(58, 224, 118), possui = false },
-			{ tecla = "G", nome = "JOIA DA MENTE", status = "Autômato protege em Wakanda", cor = Color3.fromRGB(245, 214, 72), possui = false },
+			{ tecla = "Q", nome = "IMPACTO GRAVITACIONAL", status = "VOCÊ POSSUI", cor = Color3.fromRGB(40, 110, 220), possui = true },
+			{ tecla = "E", nome = "PASSO ESTELAR", status = "VOCÊ POSSUI", cor = Color3.fromRGB(150, 235, 255), possui = true },
+			{ tecla = "R", nome = "MIRAGEM", status = "VOCÊ POSSUI", cor = Color3.fromRGB(40, 110, 220), possui = true },
+			{ tecla = "C", nome = "MARCA DO CAÇADOR", status = "VOCÊ POSSUI", cor = Color3.fromRGB(235, 250, 255), possui = true },
+			{ tecla = "V", nome = "PULSO ESTÁTICO", status = "Precisa de 1 Estilhaço", cor = Color3.fromRGB(150, 235, 255), possui = false },
+			{ tecla = "G", nome = "OLHO DO NÚCLEO", status = "Precisa de 2 Estilhaços", cor = Color3.fromRGB(150, 235, 255), possui = false },
 		},
 	},
 	Soberano = {
@@ -832,7 +832,7 @@ local function executarPartida(eraIdSolicitada: string?, forcarPapel: string?)
 				if not cronoVivo then
 					joiaFrente1Tomada = true
 					if tiranoModelo then
-						-- a Joia da Era cai onde o Cronomante morreu e o Titã pega (Combate/Joias.luau)
+						-- os Estilhaços do Núcleo caem de quem os carregava (Combate/Estilhacos.luau)
 					end
 				end
 			end

@@ -318,7 +318,7 @@ Balanceamento.PERSONAGENS = P
 -- Cada tecla tem "toque" e, se tiver o campo `segurar`, uma versão segurando.
 -- `cargas`: quantas vezes seguidas dá para usar; cada carga volta em `recarga` segundos.
 -- `especial = true`: precisa da barra do especial cheia (o R dos heróis).
--- `joia`: só funciona se o Titã tiver essa joia.
+-- `estilhacos`: o Titã precisa ter pelo menos esse número de Estilhaços do Núcleo.
 
 export type Golpe = {
 	nome: string,
@@ -326,7 +326,7 @@ export type Golpe = {
 	recarga: number,
 	cargas: number?,
 	especial: boolean?,
-	joia: string?,
+	estilhacos: number?,
 	segurarMax: number?, -- tempo máximo segurando
 	[string]: any, -- números próprios do golpe (dano, alcance, duração...)
 }
@@ -473,9 +473,8 @@ Balanceamento.KITS = {
 			duracao = 0.35,
 		},
 		Q = {
-			nome = "Joia da Força",
-			segurar = "Onda de força",
-			joia = "Forca",
+			nome = "Impacto Gravitacional",
+			segurar = "Onda de choque",
 			recarga = 7,
 			dano = 70,
 			raio = 9,
@@ -484,18 +483,16 @@ Balanceamento.KITS = {
 			segurarMax = 1.2,
 		},
 		E = {
-			nome = "Joia do Vazio",
+			nome = "Passo Estelar",
 			segurar = "Puxar herói",
-			joia = "Vazio",
 			recarga = 9,
 			distancia = 25,
 			alcancePuxar = 60,
 			segurarMax = 1.0,
 		},
 		R = {
-			nome = "Joia da Ilusão",
-			segurar = "Cópias falsas",
-			joia = "Ilusao",
+			nome = "Miragem",
+			segurar = "Ecos falsos",
 			recarga = 14,
 			raio = 14,
 			lentidao = 0.4,
@@ -506,9 +503,8 @@ Balanceamento.KITS = {
 			segurarMax = 1.0,
 		},
 		C = {
-			nome = "Joia do Espírito",
-			segurar = "Sugar vida",
-			joia = "Espirito",
+			nome = "Marca do Caçador",
+			segurar = "Drenar",
 			recarga = 16,
 			multDano = 1.5,
 			duracao = 5,
@@ -518,9 +514,9 @@ Balanceamento.KITS = {
 			segurarMax = 3,
 		},
 		V = {
-			nome = "Joia da Era",
-			segurar = "Voltar a vida",
-			joia = "Era",
+			nome = "Pulso Estático",
+			segurar = "Renovar",
+			estilhacos = 1,
 			recarga = 25,
 			raio = 20, -- toque: para o tempo dos heróis em volta
 			atordoa = 1.5,
@@ -528,9 +524,9 @@ Balanceamento.KITS = {
 			segurarMax = 1.0,
 		},
 		G = {
-			nome = "Joia do Pensamento",
+			nome = "Olho do Núcleo",
 			segurar = "Revelar heróis",
-			joia = "Pensamento",
+			estilhacos = 2,
 			recarga = 20,
 			alcance = 70, -- toque: confunde um herói (controles invertidos)
 			dano = 40,
@@ -539,6 +535,15 @@ Balanceamento.KITS = {
 			duracaoRevelar = 6,
 			multRevelar = 1.2,
 			segurarMax = 1.0,
+		},
+		X = {
+			nome = "Ascensão",
+			estilhacos = 4,
+			recarga = 1,
+			duracao = 30, -- sobrevive a isso ascendido e vence
+			reducao = 0.4, -- menos dano recebido enquanto ascendido
+			cura = 0.3, -- fração da vida máxima que recupera ao ascender
+			tempoExtra = 35, -- segundos a mais na batalha da Partida
 		},
 	},
 	-- Lote 1 de heróis ------------------------------------------------------------------
@@ -1467,33 +1472,17 @@ Balanceamento.KITS = {
 	},
 } :: { [string]: Kit }
 
--- Joias do Titã, na ordem do painel. As 4 primeiras ele já começa com.
-Balanceamento.JOIAS = {
-	{ id = "Forca", nome = "Força", tecla = "Q", cor = Color3.fromRGB(150, 70, 255) },
-	{ id = "Vazio", nome = "Vazio", tecla = "E", cor = Color3.fromRGB(70, 150, 255) },
-	{ id = "Ilusao", nome = "Ilusão", tecla = "R", cor = Color3.fromRGB(235, 50, 60) },
-	{ id = "Espirito", nome = "Espírito", tecla = "C", cor = Color3.fromRGB(255, 150, 40) },
-	{ id = "Era", nome = "Era", tecla = "V", cor = Color3.fromRGB(60, 220, 110), portador = "Cronomante" },
-	{ id = "Pensamento", nome = "Pensamento", tecla = "G", cor = Color3.fromRGB(255, 220, 60), portador = "Automato" },
-}
-Balanceamento.JOIAS_INICIAIS = "Forca,Vazio,Ilusao,Espirito"
-
--- Vitória do Soberano: Ritual Arcano (3 altares) e Coroação (trono).
-Balanceamento.RITUAL = {
-	distanciaAltares = 40, -- studs do ponto onde ele roubou o Cronomante
-	raioAltar = 6, -- precisa estar a isso do altar
-	tempoAltar = 8, -- segundos em cada altar
-	danoInterrompe = 80, -- levou isso no altar: o altar volta a zero
-	raioTrono = 5,
-	tempoCoroacao = 10,
-	raioContestar = 15, -- herói a isso do trono pausa a contagem
-	tempoExtra = 60, -- segundos a mais na batalha da Partida quando o Ritual começa
-}
-
--- Joias que caem no chão quando o portador morre (o Titã precisa ir pegar).
-Balanceamento.JOIAS_COLETA = {
+-- Estilhaços do Núcleo (Titã Eterno). No começo da batalha, até `total` heróis sorteados
+-- carregam um cada; quando o portador cai, o estilhaço fica no chão e o Titã encosta para pegar.
+-- 1 libera o V, 2 liberam o G, 3 dão armadura e 4 liberam a Ascensão (X).
+Balanceamento.ESTILHACOS = {
+	total = 4,
+	cor = Color3.fromRGB(150, 235, 255),
 	raioPegar = 6, -- studs: o Titã encosta e pega
-	botPegaEm = 2, -- segundos: Titã da IA puxa a joia sozinho
+	botPegaEm = 2, -- segundos: Titã da IA puxa sozinho
+	armaduraCom = 3, -- com isso, leva menos dano
+	armadura = 0.25,
+	distanciaSobra = 35, -- sem herói para carregar: o estilhaço cai a isso do Titã
 }
 
 -- Ordem das teclas no painel.

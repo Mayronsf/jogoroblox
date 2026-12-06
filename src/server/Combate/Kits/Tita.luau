@@ -1,7 +1,7 @@
 --!strict
--- Titã Eterno: espada de lâmina dupla, investida e as joias da manopla.
--- Começa com Força (Q), Vazio (E), Ilusão (R) e Espírito (C).
--- Era (V) e Pensamento (G) chegam na etapa das joias (pegar do portador derrotado).
+-- Titã Eterno: espada de lâmina dupla, investida e o poder do Núcleo.
+-- Q, E, R e C já vêm com ele. Os Estilhaços do Núcleo (Combate/Estilhacos.luau) liberam o resto:
+-- 1 = V, 2 = G, 3 = armadura, 4 = Ascensão (X): 30 s ascendido; se sobreviver, vence.
 
 local Alvos = require(script.Parent.Parent.Alvos)
 local Dano = require(script.Parent.Parent.Dano)
@@ -9,15 +9,20 @@ local Efeitos = require(script.Parent.Parent.Efeitos)
 local Status = require(script.Parent.Parent.Status)
 local Tipos = require(script.Parent.Tipos)
 local Sons = require(game:GetService("ReplicatedStorage"):WaitForChild("Combate"):WaitForChild("Sons"))
+local Balanceamento = require(game:GetService("ReplicatedStorage"):WaitForChild("Combate"):WaitForChild("Balanceamento"))
 
-local ROXO = Color3.fromRGB(150, 70, 255)
-local AZUL = Color3.fromRGB(70, 150, 255)
-local VERMELHO = Color3.fromRGB(235, 50, 60)
-local LARANJA = Color3.fromRGB(255, 150, 40)
+-- uma paleta só, do Núcleo: ciano e branco sobre azul profundo
+local NUCLEO = Color3.fromRGB(150, 235, 255)
+local BRANCO = Color3.fromRGB(235, 250, 255)
+local PROFUNDO = Color3.fromRGB(40, 110, 220)
 local DOURADO = Color3.fromRGB(255, 205, 90)
 
-local VERDE = Color3.fromRGB(60, 220, 110)
-local AMARELO = Color3.fromRGB(255, 220, 60)
+local ROXO = PROFUNDO -- impacto
+local AZUL = NUCLEO -- passo estelar
+local VERMELHO = PROFUNDO -- miragem
+local LARANJA = BRANCO -- marca do caçador
+local VERDE = NUCLEO -- pulso
+local AMARELO = BRANCO -- olho do núcleo
 
 local Kit: Tipos.Kit = {}
 
@@ -71,13 +76,13 @@ Kit.Shift = {
 	end,
 }
 
--- Q: Joia da Força --------------------------------------------------------------------
+-- Q: Impacto Gravitacional --------------------------------------------------------------------
 
 Kit.Q = {
 	-- soco que explode na frente
 	toque = function(ctx)
 		local d = ctx.def
-		-- COMBO "ESMAGAR": investida (Shift) e Força (Q) logo depois: área maior, mais dano, atordoa
+		-- COMBO "ESMAGAR": investida (Shift) e Impacto (Q) logo depois: área maior, mais dano, atordoa
 		local esmagar = ctx.depois("Shift", 1.5)
 		if esmagar then
 			ctx.anunciar("ESMAGAR")
@@ -133,7 +138,7 @@ Kit.Q = {
 	end,
 }
 
--- E: Joia do Vazio ----------------------------------------------------------------------
+-- E: Passo Estelar ----------------------------------------------------------------------
 
 Kit.E = {
 	-- teleporte curto para onde mira
@@ -179,7 +184,7 @@ Kit.E = {
 	end,
 }
 
--- R: Joia da Ilusão -------------------------------------------------------------------
+-- R: Miragem -------------------------------------------------------------------
 
 local function areaLenta(ctx: Tipos.Ctx)
 	local d = ctx.def
@@ -276,13 +281,13 @@ Kit.R = {
 	segurarFim = criarCopias,
 }
 
--- C: Joia do Espírito -------------------------------------------------------------------
+-- C: Marca do Caçador -------------------------------------------------------------------
 
 Kit.C = {
 	-- marca um herói: ele leva +50% de dano por 5 s
 	toque = function(ctx)
 		local d = ctx.def
-		-- COMBO "CAÇADA": teleporte do Vazio (E) e Espírito (C) logo depois: marca todos em volta
+		-- COMBO "CAÇADA": Passo Estelar (E) e Marca (C) logo depois: marca todos em volta
 		if ctx.depois("E", 2) then
 			local perto = Alvos.naEsfera(ctx.raiz.Position, 18, ctx.personagem)
 			if #perto > 0 then
@@ -339,7 +344,7 @@ Kit.C = {
 	segurarFim = function(_ctx) end,
 }
 
--- V: Joia da Era (pega do Cronomante) --------------------------------------------------
+-- V: Pulso Estático (1 estilhaço) --------------------------------------------------
 
 Kit.V = {
 	-- para o tempo dos heróis em volta
@@ -362,7 +367,7 @@ Kit.V = {
 	end,
 }
 
--- G: Joia do Pensamento (pega do Autômato) ----------------------------------------------
+-- G: Olho do Núcleo (2 estilhaços) ----------------------------------------------
 
 Kit.G = {
 	-- confunde um herói: controles invertidos
@@ -393,6 +398,77 @@ Kit.G = {
 				require(script.Parent.Visual).voltar(a)
 			end
 			Status.aplicar(a, "marcado", d.duracaoRevelar, d.multRevelar)
+		end
+	end,
+}
+
+-- X: Ascensão (4 estilhaços) ----------------------------------------------------------
+-- Fica 30 s ascendido: maior resistência, aura e aviso para todos. Se sobreviver, o vilão vence
+-- (a Partida lê ReplicatedStorage "CoroacaoConcluida", o mesmo sinal da Coroação do Soberano).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+Kit.X = {
+	toque = function(ctx)
+		local d = ctx.def
+		local c = ctx.personagem
+		if c:GetAttribute("Ascendido") == true or c:GetAttribute("AscensaoUsada") == true then
+			return
+		end
+		c:SetAttribute("AscensaoUsada", true)
+		c:SetAttribute("Ascendido", true)
+		local h = Alvos.humanoid(c)
+		if h then
+			Dano.curar(c, h.MaxHealth * d.cura, true)
+		end
+		-- a batalha ganha tempo para os 30 s caberem
+		local extra = ReplicatedStorage:GetAttribute("TempoExtraBatalha")
+		ReplicatedStorage:SetAttribute("TempoExtraBatalha", (if typeof(extra) == "number" then extra else 0) + d.tempoExtra)
+		local remotos = ReplicatedStorage:FindFirstChild("CombateRemotos")
+		local aviso = remotos and remotos:FindFirstChild("Aviso")
+		if aviso then
+			(aviso :: RemoteEvent):FireAllClients("O TITÃ ASCENDEU! Derrubem ele em " .. d.duracao .. " s ou ele vence!")
+		end
+		Sons.tocar("explosao", ctx.raiz)
+		Efeitos.explosao(ctx.raiz.Position, 16, NUCLEO, 0.8)
+
+		-- aura que acompanha o corpo
+		local aura = Instance.new("Part")
+		aura.Name = "AuraAscensao"
+		aura.Shape = Enum.PartType.Ball
+		aura.Material = Enum.Material.ForceField
+		aura.Color = NUCLEO
+		aura.Size = Vector3.new(14, 14, 14) * ctx.escala / 1.5
+		aura.CanCollide = false
+		aura.CanQuery = false
+		aura.CanTouch = false
+		aura.Massless = true
+		aura.CFrame = ctx.raiz.CFrame
+		local solda = Instance.new("WeldConstraint")
+		solda.Part0 = aura
+		solda.Part1 = ctx.raiz
+		solda.Parent = aura
+		local luz = Instance.new("PointLight")
+		luz.Color = NUCLEO
+		luz.Range = 30
+		luz.Brightness = 4
+		luz.Parent = aura
+		aura.Parent = c
+
+		local fim = os.clock() + d.duracao
+		while os.clock() < fim and Alvos.vivo(c) do
+			Dano.reducao(c, d.reducao, 1.2)
+			task.wait(1)
+		end
+		aura:Destroy()
+		c:SetAttribute("Ascendido", nil)
+		if Alvos.vivo(c) then
+			-- volta a armadura dos 3 estilhaços
+			Dano.reducao(c, Balanceamento.ESTILHACOS.armadura, 1e6)
+			ReplicatedStorage:SetAttribute("CoroacaoConcluida", true)
+			if aviso then
+				(aviso :: RemoteEvent):FireAllClients("O TITÃ COMPLETOU A ASCENSÃO.")
+			end
 		end
 	end,
 }

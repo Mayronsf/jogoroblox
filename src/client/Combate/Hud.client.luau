@@ -304,15 +304,9 @@ local function idAtual(): string?
 	return if typeof(id) == "string" then id else nil
 end
 
-local function joiasDe(c: Model): { [string]: boolean }
-	local mapa: { [string]: boolean } = {}
-	local lista = c:GetAttribute("Joias")
-	if typeof(lista) == "string" then
-		for _, j in ipairs(string.split(lista, ",")) do
-			mapa[j] = true
-		end
-	end
-	return mapa
+local function estilhacosDe(c: Model): number
+	local v = c:GetAttribute("Estilhacos")
+	return if typeof(v) == "number" then v else 0
 end
 
 local COMUM: { [string]: { [string]: any } } = {
@@ -327,15 +321,8 @@ local function montarSlots(): { [string]: HudTemas.Slot }
 	local agora = workspace:GetServerTimeNow()
 	local especial = jogador:GetAttribute("Especial")
 	local espPct = if typeof(especial) == "number" then especial else 0
-	local joias = if personagem then joiasDe(personagem) else {}
-	local corJoia: { [string]: Color3 } = {}
-	local portador: { [string]: string } = {}
-	for _, j in ipairs(Balanceamento.JOIAS) do
-		corJoia[j.id] = j.cor
-		if j.portador then
-			portador[j.id] = j.portador
-		end
-	end
+	local temEstilhacos = if personagem then estilhacosDe(personagem) else 0
+	local corEstilhaco = Balanceamento.ESTILHACOS.cor
 
 	local function slot(tecla: string, def: { [string]: any })
 		local max = jogador:GetAttribute("CargasMax_" .. tecla)
@@ -353,12 +340,11 @@ local function montarSlots(): { [string]: HudTemas.Slot }
 			restante = if typeof(pronto) == "number" and pronto > 0 then math.max(pronto - agora, 0) else 0,
 			recarga = def.recarga or 0,
 			especialPct = espPct,
-			cor = if def.joia then corJoia[def.joia] else nil,
+			cor = if def.estilhacos then corEstilhaco else nil,
 		}
-		if def.joia and not joias[def.joia] then
+		if def.estilhacos and temEstilhacos < def.estilhacos then
 			s.bloqueado = true
-			local dono = portador[def.joia]
-			s.motivo = if dono then "Portador: " .. dono else "Sem a joia"
+			s.motivo = "Precisa de " .. def.estilhacos .. " ◆"
 		end
 		-- teclas que precisam de algo antes (ex.: V e G do Soberano)
 		if def.requer and personagem and personagem:GetAttribute(def.requer) == nil then
@@ -621,12 +607,8 @@ RunService.RenderStepped:Connect(function(dt)
 	local fracao = if h.MaxHealth > 0 then math.clamp(h.Health / h.MaxHealth, 0, 1) else 0
 	local slots = montarSlots()
 	local voando = c:GetAttribute("Voando") == true
-	local joias = 0
-	for _ in pairs(joiasDe(c)) do
-		joias += 1
-	end
 	if mostrador then
-		mostrador.atualizar(slots, { vida = fracao, voando = voando, cor = corAtual, joias = joias }, dt)
+		mostrador.atualizar(slots, { vida = fracao, voando = voando, cor = corAtual, joias = estilhacosDe(c) }, dt)
 	end
 
 	if acumulado < 0.05 then

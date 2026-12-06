@@ -124,14 +124,10 @@ comando("contagem", function(_jogador, args)
 	ReplicatedStorage:SetAttribute("VilaoChegaEm", workspace:GetServerTimeNow() + seg)
 end)
 
-comando("joias", function(jogador, _args)
+comando("estilhacos", function(jogador, _args)
 	local c = jogador.Character
 	if c then
-		local todas = {}
-		for _, j in ipairs(Balanceamento.JOIAS) do
-			table.insert(todas, j.id)
-		end
-		c:SetAttribute("Joias", table.concat(todas, ","))
+		c:SetAttribute("Estilhacos", Balanceamento.ESTILHACOS.total)
 	end
 end)
 

@@ -7,7 +7,7 @@
 --
 -- Atributos que o painel do cliente lê:
 --   no jogador:    Especial (0-100), Cargas_<T>, CargasMax_<T>, ProntoEm_<T>, Recarga_<T>
---   no personagem: PersonagemId, Lado, Propulsores, Voando, Escudo, Joias...
+--   no personagem: PersonagemId, Lado, Propulsores, Voando, Escudo, Estilhacos...
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -217,24 +217,16 @@ local function configurar(jogador: Player, personagem: Model)
 	else
 		personagem:SetAttribute("Voa", nil)
 	end
-	if id == "Tita" and personagem:GetAttribute("Joias") == nil then
-		personagem:SetAttribute("Joias", Balanceamento.JOIAS_INICIAIS)
+	if id == "Tita" and personagem:GetAttribute("Estilhacos") == nil then
+		personagem:SetAttribute("Estilhacos", 0)
 	end
 	jogador:SetAttribute("Especial", 0)
 	Status.recalcular(personagem)
 end
 
-local function temJoia(personagem: Model, joia: string): boolean
-	local lista = personagem:GetAttribute("Joias")
-	if typeof(lista) ~= "string" then
-		return false
-	end
-	for _, j in ipairs(string.split(lista, ",")) do
-		if j == joia then
-			return true
-		end
-	end
-	return false
+local function estilhacosDe(personagem: Model): number
+	local v = personagem:GetAttribute("Estilhacos")
+	return if typeof(v) == "number" then v else 0
 end
 
 local function acaoDe(est: EstadoJogador, tecla: string): Tipos.Acao
@@ -338,8 +330,8 @@ local function podeUsar(jogador: Player, est: EstadoJogador, tecla: string): boo
 		Remotos.Aviso:FireClient(jogador, def.semRequisito or ("Você ainda não pode usar " .. def.nome))
 		return false
 	end
-	if def.joia and not temJoia(personagem, def.joia) then
-		Remotos.Aviso:FireClient(jogador, "Você ainda não tem a " .. def.nome)
+	if def.estilhacos and estilhacosDe(personagem) < def.estilhacos then
+		Remotos.Aviso:FireClient(jogador, def.nome .. " precisa de " .. def.estilhacos .. " Estilhaço(s) do Núcleo")
 		return false
 	end
 	if def.especial then
@@ -578,6 +570,6 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 -- joias que caem quando o portador morre (o Titã vai pegar)
-require(script.Parent.Joias).iniciar()
+require(script.Parent.Estilhacos).iniciar()
 -- Ritual Arcano e Coroação do Soberano (vitória do vilão)
 require(script.Parent.Ritual).iniciar()

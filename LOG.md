@@ -43,6 +43,13 @@ Tudo o que já foi feito, em ordem. Commits entre parênteses.
 - Mayron virou colaborador do jogo publicado (Team Create).
 - O Rojo do Ryan fica ligado; o Mayron mexe no 3D pelo Team Create.
 
+## 06/12/2026
+
+### Ryan: afastar do jogo de referência
+- Contador de dano total no combo (`4bdb316`) e barra de efeitos ativos acima da vida (`6c647d9`), ideias tiradas de uma partida gravada do *Infinite Wrath*.
+- Grupos do elenco com nome de marca renomeados: Vanguarda, Os Despertos, Círculo dos Quatro (`87ec022`).
+- Joias do Titã substituídas pelos **Estilhaços do Núcleo** e pela **Ascensão [X]**, no lugar das 6 joias coloridas e do estalo.
+
 ## O que falta
 
 | Parte | Quem | Onde |
