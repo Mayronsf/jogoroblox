@@ -20,7 +20,7 @@ import voxel  # noqa: E402
 
 # Ordem do elenco (também é a ordem no Dados.luau)
 ELENCO = [
-    # Vilões + Vingadores / Guardião
+    # Vilões + Vanguarda
     "soberano",
     "tita",
     "forjasolar",
@@ -36,7 +36,7 @@ ELENCO = [
     "furia",
     "estrela",
     "asaestelar",
-    # X-Men
+    # Os Despertos
     "garra",
     "raiorubi",
     "tempesta",
@@ -47,7 +47,7 @@ ELENCO = [
     "fenix",
     "sifao",
     "camaleao",
-    # Quarteto
+    # Círculo dos Quatro
     "elastico",
     "invisivel",
     "tochahumano",

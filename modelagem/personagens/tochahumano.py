@@ -1,6 +1,6 @@
 """Chama Viva (Forma Humana) — alto detalhe + desgaste em 3 estágios.
 
-Uniforme azul-celeste/branco do Quarteto com placas inclinadas, mãos abertas
+Uniforme azul-celeste/branco do Círculo dos Quatro com placas inclinadas, mãos abertas
 com chama acesa na direita, cabelo loiro espetado e desgaste sob dano antes de
 ativar a transformação completa para `Tocha`!
 """
@@ -28,7 +28,7 @@ def criar():
         nome="Chama Viva",
         titulo="Forma Humana",
         papel="Dano",
-        descricao="No uniforme do Quarteto antes de acender. Aperte o botão de transformação para virar chama pura (`Tocha`).",
+        descricao="No uniforme do Círculo dos Quatro antes de acender. Aperte o botão de transformação para virar chama pura (`Tocha`).",
         semente=130,
     )
     c.esqueleto(
