@@ -4,7 +4,7 @@
 > Estado de 05/12/2026, commit `c0b8673`. Faça `git pull origin main` antes de começar.
 
 O combate está pronto: os 28 heróis com kit, joias do Titã, Ritual e Coroação do Soberano.
-Faltam 3 partes que são do Mayron (Lobby, Partida e IA), em ordem de prioridade.
+Faltam 4 partes que são do Mayron (Lobby, Partida e IA), em ordem de prioridade.
 
 ---
 
@@ -61,6 +61,21 @@ A regra do projeto é elenco e lugares 100% originais. Ainda há 12 ocorrências
 1. Escolha nomes novos e confirme com o João. Sugestões: Wakanda → **"Vale de Kiraha"**; Latvéria → **"Cidadela de Varnak"**.
 2. Troque o texto visível **e** os ids das Frentes (`id = "Wakanda"`, `id = "Latveria"`) juntos, procurando com `grep -rn "Wakanda\|Latv" src`.
 3. Dê Play numa partida de cada Era e confira os textos do HUD.
+
+---
+
+## 4. Afastar o jogo do Infinite Wrath (jogo de referência)
+
+O João gravou uma partida do *Infinite Wrath* (Roblox, jogo de fã da Marvel). Vários pontos nossos estão iguais demais a ele, o que arrisca denúncia e foge da regra de projeto original. Os grupos do elenco já foram renomeados pelo Ryan ("Vanguarda", "Os Despertos", "Círculo dos Quatro").
+
+Falta, na parte do Mayron:
+
+1. **Moeda "Bilhetes"** (e "Melhores Bilhetes", "Bilheteria"): lá é igual. Trocar o nome da moeda (sugestão: **"Insígnias"**) em `LobbyHUD`, `PartidaHUD`, `UI/*`, `LobbyInteracoes`, `LobbyEmotesDados` e `Partida.server`. Atenção: se a moeda for salva no DataStore com a chave "Bilhetes", mantenha a chave e troque só o texto visível.
+2. **"Armário"** (coleção de personagens): lá também se chama "Armário". Sugestão: **"Galeria"**.
+3. **Fim do Titã por "estalar os dedos"**: é o estalo do Thanos. O Ryan vai refazer as joias do Titã (outra quantidade, cores e jeito de pegar); quando estiver pronto, o fim da Era do Titã muda junto. Até lá, não crie mais nada em cima do estalo.
+4. **Visual Art Déco de cinema** (cortinas vermelhas e dourado): o Infinite Wrath usa o mesmo tema na loja e na coleção. Vale mudar a paleta ou o tema de pelo menos uma das telas.
+
+Pode ficar (é comum no gênero): 1 vilão contra vários heróis, fases com tropas, "chance de ser o vilão" no lobby, espectador e recompensas no fim da rodada.
 
 ---
 

@@ -10,7 +10,7 @@ export type Grupo = { nome: string, cor: Color3, ids: { string } }
 Elenco.GRUPOS = {
 	{ nome = "VILÕES", cor = Color3.fromRGB(230, 180, 70), ids = { "Tita", "Soberano" } },
 	{
-		nome = "VINGADORES E GUARDIÕES",
+		nome = "VANGUARDA",
 		cor = Color3.fromRGB(235, 90, 70),
 		ids = {
 			"ForjaSolar",
@@ -29,12 +29,12 @@ Elenco.GRUPOS = {
 		},
 	},
 	{
-		nome = "X-MEN",
+		nome = "OS DESPERTOS",
 		cor = Color3.fromRGB(250, 200, 60),
 		ids = { "Garra", "RaioRubi", "Tempesta", "Magnetico", "Saltador", "Mentor", "Baralho", "Fenix", "Sifao", "Camaleao" },
 	},
 	{
-		nome = "QUARTETO",
+		nome = "CÍRCULO DOS QUATRO",
 		cor = Color3.fromRGB(90, 160, 255),
 		ids = { "Elastico", "Invisivel", "TochaHumano", "Rocha" },
 	},

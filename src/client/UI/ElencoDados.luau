@@ -109,9 +109,9 @@ local function construirPersonagens(): { PersonagemInfo }
 	local lista: { PersonagemInfo } = {}
 	local grupos = if ElencoCombate and ElencoCombate.GRUPOS then ElencoCombate.GRUPOS else {
 		{ nome = "VILÕES", cor = Color3.fromRGB(230, 180, 70), ids = { "Soberano", "Tita" } },
-		{ nome = "VINGADORES E GUARDIÕES", cor = Color3.fromRGB(235, 90, 70), ids = { "ForjaSolar", "Tecelao", "Cronomante", "Corsario", "Arauto", "Automato", "DamaDoCaos", "Colosso", "Artilheiro", "Rapina", "Furia", "Estrela", "AsaEstelar" } },
-		{ nome = "X-MEN", cor = Color3.fromRGB(250, 200, 60), ids = { "Garra", "RaioRubi", "Tempesta", "Magnetico", "Saltador", "Mentor", "Baralho", "Fenix", "Sifao", "Camaleao" } },
-		{ nome = "QUARTETO", cor = Color3.fromRGB(90, 160, 255), ids = { "Elastico", "Invisivel", "TochaHumano", "Rocha" } },
+		{ nome = "VANGUARDA", cor = Color3.fromRGB(235, 90, 70), ids = { "ForjaSolar", "Tecelao", "Cronomante", "Corsario", "Arauto", "Automato", "DamaDoCaos", "Colosso", "Artilheiro", "Rapina", "Furia", "Estrela", "AsaEstelar" } },
+		{ nome = "OS DESPERTOS", cor = Color3.fromRGB(250, 200, 60), ids = { "Garra", "RaioRubi", "Tempesta", "Magnetico", "Saltador", "Mentor", "Baralho", "Fenix", "Sifao", "Camaleao" } },
+		{ nome = "CÍRCULO DOS QUATRO", cor = Color3.fromRGB(90, 160, 255), ids = { "Elastico", "Invisivel", "TochaHumano", "Rocha" } },
 	}
 
 	for _, g in ipairs(grupos) do
@@ -179,8 +179,8 @@ ElencoDados.ItensLoja = {
 	},
 	Herois = {
 		{ Id = "heroi_Tita", PersonagemId = "Tita", Dono = "VILÃO • CHEFÃO", Nome = "TITÃ ETERNO", Tipo = "DESBLOQUEAR", Raridade = "ÉPICO", Preco = 2500, SoRobux = 0, CorAcento = Color3.fromRGB(185, 112, 255), CorFundo = Color3.fromRGB(38, 18, 56) },
-		{ Id = "heroi_Fenix", PersonagemId = "Fenix", Dono = "X-MEN • CONTROLE", Nome = "FÊNIX", Tipo = "DESBLOQUEAR", Raridade = "ÉPICO", Preco = 2000, SoRobux = 0, CorAcento = Color3.fromRGB(255, 136, 56), CorFundo = Color3.fromRGB(56, 24, 14) },
-		{ Id = "heroi_Magnetico", PersonagemId = "Magnetico", Dono = "X-MEN • CONTROLE", Nome = "MAGNÉTICO", Tipo = "DESBLOQUEAR", Raridade = "RARO", Preco = 1800, SoRobux = 0, CorAcento = Color3.fromRGB(218, 68, 96), CorFundo = Color3.fromRGB(52, 16, 28) },
+		{ Id = "heroi_Fenix", PersonagemId = "Fenix", Dono = "OS DESPERTOS • CONTROLE", Nome = "FÊNIX", Tipo = "DESBLOQUEAR", Raridade = "ÉPICO", Preco = 2000, SoRobux = 0, CorAcento = Color3.fromRGB(255, 136, 56), CorFundo = Color3.fromRGB(56, 24, 14) },
+		{ Id = "heroi_Magnetico", PersonagemId = "Magnetico", Dono = "OS DESPERTOS • CONTROLE", Nome = "MAGNÉTICO", Tipo = "DESBLOQUEAR", Raridade = "RARO", Preco = 1800, SoRobux = 0, CorAcento = Color3.fromRGB(218, 68, 96), CorFundo = Color3.fromRGB(52, 16, 28) },
 	},
 	EmotesPoses = {
 		{ Id = "emote_trono_soberano", Dono = "EMOTE EXCLUSIVO", Nome = "TRONO ARCANO", Tipo = "EXCLUSIVO ROBUX", Raridade = "ÉPICO", Preco = 0, SoRobux = 149, CorAcento = Color3.fromRGB(52, 232, 134), CorFundo = Color3.fromRGB(16, 46, 30) },
@@ -248,7 +248,7 @@ ElencoDados.SlidesTutorial = {
 	{ Etapa = "COMO JOGAR", Titulo = "Um é", Destaque = "o Tirano", Descricao = "O jogo alterna entre o Soberano de Ferro (Dia do Juízo) e o Titã Eterno (Guerra das Joias). Um jogador vira o Tirano e o restante forma o esquadrão de heróis — vagas vazias são assumidas pela IA!", Tag1 = "Soberano ↔ Titã Eterno", Tag2 = "IA completa vagas vazias" },
 	{ Etapa = "COMO JOGAR", Titulo = "Explore o", Destaque = "Salão do Trono", Descricao = "Você nasce no centro do selo verde: à sua frente está o Trono do Soberano, à esquerda o Placar de Líderes, à direita sua Chance de ser o Tirano e atrás de você o Portal da Arena de Treino.", Tag1 = "Esq: Placar • Dir: Chance", Tag2 = "Atrás: Arena de Treino" },
 	{ Etapa = "COMO JOGAR", Titulo = "Treine Solo ou", Destaque = "com um Amigo", Descricao = "Vire para trás e use o Portal da Arena de Treino para testar os 29 personagens, combos, voo e quebra de guarda sozinho ou convidando um amigo da sala.", Tag1 = "[E] Treinar Solo", Tag2 = "[F] Convidar Amigo" },
-	{ Etapa = "COMO JOGAR", Titulo = "Objetivos", Destaque = "Fiéis à Lore", Descricao = "Na Era do Titã, 3 heróis seguram o Titã em Titã para proteger a Joia do Tempo do Cronomante enquanto os outros defendem Wakanda. Na Era do Soberano, impeça o Cataclismo Arcano!", Tag1 = "Frentes: Titã & Wakanda", Tag2 = "Latvéria • X-Men • Nova York" },
+	{ Etapa = "COMO JOGAR", Titulo = "Objetivos", Destaque = "Fiéis à Lore", Descricao = "Na Era do Titã, 3 heróis seguram o Titã em Titã para proteger a Joia do Tempo do Cronomante enquanto os outros defendem Wakanda. Na Era do Soberano, impeça o Cataclismo Arcano!", Tag1 = "Frentes: Titã & Wakanda", Tag2 = "Latvéria • Os Despertos • Nova York" },
 	{ Etapa = "COMO JOGAR", Titulo = "Progrida ou", Destaque = "Desbloqueie Agora", Descricao = "A maioria dos 29 personagens já começa liberada. Acumule Bilhetes jogando para liberar heróis raros e skins na Loja [T], ou adiante com Bilhetes e Emotes/Poses exclusivos.", Tag1 = "[T] Loja & Bilheteira", Tag2 = "[M] Armário, Emotes e Poses" },
 	{ Etapa = "COMO JOGAR", Titulo = "Pronto para", Destaque = "a Batalha!", Descricao = "Feche este guia para entrar direto no centro do círculo verde brilhante. Fique de olho no contador no topo — a próxima rodada já está chegando!", Tag1 = "[P] Jogadores na Sala", Tag2 = "Bom jogo!" },
 }
